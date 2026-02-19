@@ -27,9 +27,12 @@ class ApiClient {
         const { token, ...fetchOptions } = options;
 
         const headers: any = {
-            'Content-Type': 'application/json',
             ...options.headers,
         };
+
+        if (!(fetchOptions.body instanceof FormData)) {
+            headers['Content-Type'] = 'application/json';
+        }
 
         if (isValidToken(token)) {
             headers['Authorization'] = `Bearer ${token}`;
@@ -116,49 +119,19 @@ class ApiClient {
     async uploadLogo(file: File) {
         const formData = new FormData();
         formData.append('file', file);
-
-        const token = localStorage.getItem('token');
-        const headers: any = {};
-        if (token && token !== 'null' && token !== 'undefined') {
-            headers['Authorization'] = `Bearer ${token}`;
-        }
-
-        const response = await fetch(`${this.baseUrl}/resellers/logo`, {
+        return this.request<{ logo_url: string }>('/resellers/logo', {
             method: 'POST',
             body: formData,
-            headers
         });
-
-        if (!response.ok) {
-            const error = await response.json();
-            throw new Error(error.detail || 'Failed to upload logo');
-        }
-
-        return response.json();
     }
 
     async uploadBanner(file: File) {
         const formData = new FormData();
         formData.append('file', file);
-
-        const token = localStorage.getItem('token');
-        const headers: any = {};
-        if (token && token !== 'null' && token !== 'undefined') {
-            headers['Authorization'] = `Bearer ${token}`;
-        }
-
-        const response = await fetch(`${this.baseUrl}/resellers/banner`, {
+        return this.request<{ banner_url: string }>('/resellers/banner', {
             method: 'POST',
             body: formData,
-            headers
         });
-
-        if (!response.ok) {
-            const error = await response.json();
-            throw new Error(error.detail || 'Failed to upload banner');
-        }
-
-        return response.json();
     }
 
     async updateStorefrontConfig(data: any) {
@@ -174,7 +147,7 @@ class ApiClient {
 
     getMediaUrl(path: string | null | undefined) {
         if (!path) return '';
-        if (path.startsWith('http')) return path;
+        if (path.startsWith('http') || path.startsWith('data:')) return path;
         // The path usually starts with /uploads, so we just prepend the base URL
         const backendBase = this.baseUrl.replace(/\/api$/, '');
         return `${backendBase}${path.startsWith('/') ? '' : '/'}${path}`;
@@ -267,6 +240,13 @@ class ApiClient {
         return this.request(`/orders/${orderId}`);
     }
 
+    async updateOrderStatus(orderId: number, status: string, notes?: string) {
+        return this.request(`/orders/${orderId}/status`, {
+            method: 'PATCH',
+            body: JSON.stringify({ status, internal_notes: notes }),
+        });
+    }
+
     // Payouts
     async getPayoutBalance() {
         return this.request('/payouts/balance');
@@ -314,12 +294,156 @@ class ApiClient {
         return this.request('/admin/dashboard');
     }
 
+    // Admin Product Management
+    async getGlobalProducts(params: Record<string, any> = {}) {
+        const searchParams = new URLSearchParams();
+        Object.entries(params).forEach(([key, value]) => {
+            if (value !== undefined && value !== null && value !== '') {
+                searchParams.append(key, String(value));
+            }
+        });
+        return this.request(`/admin/products?${searchParams.toString()}`);
+    }
+
+    async createGlobalProduct(data: any) {
+        return this.request('/admin/products', {
+            method: 'POST',
+            body: JSON.stringify(data)
+        });
+    }
+
+    async updateGlobalProduct(id: number, data: any) {
+        return this.request(`/admin/products/${id}`, {
+            method: 'PUT',
+            body: JSON.stringify(data)
+        });
+    }
+
+    async deleteGlobalProduct(id: number) {
+        return this.request(`/admin/products/${id}`, {
+            method: 'DELETE'
+        });
+    }
+
+    async getPendingProducts(params: Record<string, any> = {}) {
+        const searchParams = new URLSearchParams();
+        Object.entries(params).forEach(([key, value]) => {
+            if (value !== undefined && value !== null && value !== '') {
+                searchParams.append(key, String(value));
+            }
+        });
+        return this.request(`/admin/products/pending?${searchParams.toString()}`);
+    }
+
+    async approveProduct(id: number) {
+        return this.request(`/admin/products/${id}/approve`, {
+            method: 'POST'
+        });
+    }
+
+    async rejectProduct(id: number, reason: string) {
+        return this.request(`/admin/products/${id}/reject?reason=${encodeURIComponent(reason)}`, {
+            method: 'POST'
+        });
+    }
+
     // Storefront Categories
     async getStorefrontCategories(slug: string) {
         return this.request<string[]>(`/store/${slug}/categories`);
     }
+
+    // Seller Own Inventory
+    async getMyOwnInventory(params: Record<string, any> = {}) {
+        const searchParams = new URLSearchParams();
+        Object.entries(params).forEach(([key, value]) => {
+            if (value !== undefined && value !== null && value !== '') {
+                searchParams.append(key, String(value));
+            }
+        });
+        return this.request(`/products/my-inventory?${searchParams.toString()}`);
+    }
+
+    async toggleMarketplaceVisibility(productId: number) {
+        return this.request(`/products/my-inventory/${productId}/toggle-marketplace`, {
+            method: 'POST'
+        });
+    }
+
+    async createMyInventory(data: any) {
+        return this.request('/products/my-inventory', {
+            method: 'POST',
+            body: JSON.stringify(data)
+        });
+    }
+
+    // Admin Resellers/Orders/Payouts
+    async getAdminResellers(params: Record<string, any> = {}) {
+        const searchParams = new URLSearchParams();
+        Object.entries(params).forEach(([key, value]) => {
+            if (value !== undefined && value !== null && value !== '') {
+                searchParams.append(key, String(value));
+            }
+        });
+        return this.request(`/admin/resellers?${searchParams.toString()}`);
+    }
+
+    async updateProfile(data: { email?: string; password?: string }) {
+        return this.request('/auth/me', {
+            method: 'PATCH',
+            body: JSON.stringify(data)
+        });
+    }
+
+    async updateResellerStatus(id: number, isActive: boolean) {
+        return this.request(`/admin/resellers/${id}/status?is_active=${isActive}`, {
+            method: 'PATCH'
+        });
+    }
+
+    async getAdminManufacturers(params: Record<string, any> = {}) {
+        const searchParams = new URLSearchParams();
+        Object.entries(params).forEach(([key, value]) => {
+            if (value !== undefined && value !== null && value !== '') {
+                searchParams.append(key, String(value));
+            }
+        });
+        return this.request(`/admin/manufacturers?${searchParams.toString()}`);
+    }
+
+    async createAdminManufacturer(data: any) {
+        return this.request('/admin/manufacturers', {
+            method: 'POST',
+            body: JSON.stringify(data)
+        });
+    }
+
+    async getAdminOrders(params: Record<string, any> = {}) {
+        const searchParams = new URLSearchParams();
+        Object.entries(params).forEach(([key, value]) => {
+            if (value !== undefined && value !== null && value !== '') {
+                searchParams.append(key, String(value));
+            }
+        });
+        return this.request(`/admin/orders?${searchParams.toString()}`);
+    }
+
+    async getAdminPayouts(params: Record<string, any> = {}) {
+        const searchParams = new URLSearchParams();
+        Object.entries(params).forEach(([key, value]) => {
+            if (value !== undefined && value !== null && value !== '') {
+                searchParams.append(key, String(value));
+            }
+        });
+        return this.request(`/admin/payouts?${searchParams.toString()}`);
+    }
+
+    async analyzeProduct(formData: FormData) {
+        return this.request('/ai/analyze-product', {
+            method: 'POST',
+            body: formData,
+        });
+    }
 }
 
 export const api = new ApiClient(API_URL);
-
 export default api;

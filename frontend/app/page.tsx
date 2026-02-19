@@ -6,7 +6,7 @@ import {
     Sparkles, Diamond, Store, TrendingUp, CreditCard,
     CheckCircle, ArrowRight, Star, ShoppingBag, Users,
     Palette, Globe, BarChart3, Headphones, ChevronRight,
-    Play, Menu, X, Gem, Mail
+    Play, Menu, X, Gem, Mail, Instagram, Facebook, Linkedin
 } from 'lucide-react';
 
 export default function HomePage() {
@@ -22,11 +22,9 @@ export default function HomePage() {
             <nav className="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-md border-b border-jaipur-gold/20 transition-all duration-300">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="flex items-center justify-between h-20">
-                        <Link href="/" className="flex items-center gap-2 group">
-                            <div className="w-10 h-10 rounded-full bg-jaipur-burgundy flex items-center justify-center border border-jaipur-gold group-hover:scale-105 transition-transform shadow-lg shadow-jaipur-burgundy/20">
-                                <Gem className="w-5 h-5 text-jaipur-gold" />
-                            </div>
-                            <span className="font-display text-2xl font-bold text-jaipur-burgundy tracking-tight">JewelryHub</span>
+                        <Link href="/" className="flex items-center gap-3 group">
+                            <img src="/images/logo.png" alt="JewelHaat Logo" className="h-12 w-auto object-contain group-hover:scale-105 transition-transform" />
+                            <span className="font-display text-2xl font-bold text-jaipur-burgundy tracking-tight">JewelHaat</span>
                         </Link>
 
                         {/* Desktop Menu */}
@@ -147,7 +145,7 @@ export default function HomePage() {
             <section id="features" className="py-24 px-4 bg-bg-secondary relative z-10 clip-path-slant-top">
                 <div className="max-w-7xl mx-auto">
                     <div className="text-center mb-20 max-w-3xl mx-auto">
-                        <span className="text-jaipur-burgundy font-bold tracking-[0.2em] uppercase text-[10px] mb-4 block">Why Choose JewelryHub</span>
+                        <span className="text-jaipur-burgundy font-bold tracking-[0.2em] uppercase text-[10px] mb-4 block">Why Choose JewelHaat</span>
                         <h2 className="text-4xl md:text-6xl font-display font-medium mb-6 text-jaipur-burgundy">
                             Tradition Meets <span className="italic font-light text-jaipur-gold">Technology</span>
                         </h2>
@@ -328,21 +326,26 @@ export default function HomePage() {
                 <div className="max-w-7xl mx-auto">
                     <div className="grid md:grid-cols-4 gap-12 mb-12">
                         <div className="col-span-1 md:col-span-1">
-                            <Link href="/" className="flex items-center gap-2 mb-6">
-                                <Gem className="w-8 h-8 text-jaipur-gold" />
-                                <span className="font-display text-2xl font-bold tracking-wide">JewelryHub</span>
+                            <Link href="/" className="flex items-center gap-3 mb-6">
+                                <img src="/images/logo.png" alt="JewelHaat Logo" className="h-10 w-auto object-contain" />
+                                <span className="font-display text-2xl font-bold tracking-wide">JewelHaat</span>
                             </Link>
                             <p className="text-white/60 text-sm leading-relaxed mb-6 font-light">
                                 Empowering entrepreneurs with India's finest jewelry craftsmanship and modern technology.
                             </p>
                             <div className="flex gap-4">
-                                {/* Social icons placeholders */}
-                                <div className="w-8 h-8 rounded-full bg-white/5 hover:bg-jaipur-gold/20 hover:text-jaipur-gold cursor-pointer transition-colors border border-white/10 flex items-center justify-center">
-                                    <Globe className="w-4 h-4" />
-                                </div>
-                                <div className="w-8 h-8 rounded-full bg-white/5 hover:bg-jaipur-gold/20 hover:text-jaipur-gold cursor-pointer transition-colors border border-white/10 flex items-center justify-center">
-                                    <Mail className="w-4 h-4" />
-                                </div>
+                                <a href="#" className="w-10 h-10 rounded-full bg-white/5 hover:bg-jaipur-gold/20 hover:text-jaipur-gold cursor-pointer transition-colors border border-white/10 flex items-center justify-center">
+                                    <Mail className="w-5 h-5" strokeWidth={1.5} />
+                                </a>
+                                <a href="#" className="w-10 h-10 rounded-full bg-white/5 hover:bg-jaipur-gold/20 hover:text-jaipur-gold cursor-pointer transition-colors border border-white/10 flex items-center justify-center">
+                                    <Instagram className="w-5 h-5" strokeWidth={1.5} />
+                                </a>
+                                <a href="#" className="w-10 h-10 rounded-full bg-white/5 hover:bg-jaipur-gold/20 hover:text-jaipur-gold cursor-pointer transition-colors border border-white/10 flex items-center justify-center">
+                                    <Facebook className="w-5 h-5" strokeWidth={1.5} />
+                                </a>
+                                <a href="#" className="w-10 h-10 rounded-full bg-white/5 hover:bg-jaipur-gold/20 hover:text-jaipur-gold cursor-pointer transition-colors border border-white/10 flex items-center justify-center">
+                                    <Linkedin className="w-5 h-5" strokeWidth={1.5} />
+                                </a>
                             </div>
                         </div>
                         <div>
@@ -371,7 +374,7 @@ export default function HomePage() {
                         </div>
                     </div>
                     <div className="border-t border-white/10 pt-8 text-center text-sm text-white/30 font-light flex flex-col md:flex-row justify-between items-center gap-4">
-                        <span>© 2024 JewelryHub. All rights reserved.</span>
+                        <span>© 2024 JewelHaat. All rights reserved.</span>
                         <span className="flex items-center gap-2">Made with <span className="text-jaipur-burgundy">♥</span> in Jaipur</span>
                     </div>
                 </div>

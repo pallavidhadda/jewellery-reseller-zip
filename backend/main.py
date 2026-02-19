@@ -16,11 +16,11 @@ except ImportError:
 from database.database import init_db
 
 # Import routers
-from routers import auth, resellers, products, orders, payouts, storefronts, manufacturers, admin
+from routers import auth, resellers, products, orders, payouts, storefronts, manufacturers, admin, ai
 
 # Create FastAPI app
 app = FastAPI(
-    title="Jewelry Reseller Platform",
+    title="JewelHaat Platform",
     description="White-label eCommerce platform for jewelry resellers",
     version="1.0.0",
     docs_url="/api/docs",
@@ -49,7 +49,10 @@ os.makedirs("uploads/banners", exist_ok=True)
 os.makedirs("uploads/products", exist_ok=True)
 
 # Mount static files
-app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
+base_dir = os.path.dirname(os.path.abspath(__file__))
+uploads_dir = os.path.join(base_dir, "uploads")
+os.makedirs(uploads_dir, exist_ok=True)
+app.mount("/uploads", StaticFiles(directory=uploads_dir), name="uploads")
 
 # Include routers
 app.include_router(auth.router, prefix="/api")
@@ -60,6 +63,7 @@ app.include_router(payouts.router, prefix="/api")
 app.include_router(storefronts.router, prefix="/api")
 app.include_router(manufacturers.router, prefix="/api")
 app.include_router(admin.router, prefix="/api")
+app.include_router(ai.router, prefix="/api")
 
 # Error handlers
 @app.exception_handler(Exception)
@@ -78,7 +82,7 @@ async def health_check():
 @app.get("/")
 async def root():
     return {
-        "name": "Jewelry Reseller Platform API",
+        "name": "JewelHaat Platform API",
         "version": "1.0.0",
         "docs": "/api/docs"
     }
@@ -98,7 +102,7 @@ async def startup():
     except Exception as e:
         print(f"[ERROR] Auto-seeding failed: {e}")
 
-    print("Jewelry Reseller Platform API is running!")
+    print("JewelHaat Platform API is running!")
 
 # Shutdown event
 @app.on_event("shutdown")

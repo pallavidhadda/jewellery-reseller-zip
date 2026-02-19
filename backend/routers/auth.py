@@ -242,6 +242,28 @@ async def get_current_user_info(current_user: User = Depends(get_current_active_
     """Get current user info"""
     return current_user
 
+@router.patch("/me")
+async def update_me(
+    user_data: dict,
+    current_user: User = Depends(get_current_active_user),
+    db: Session = Depends(get_db)
+):
+    """Update current user credentials"""
+    if "email" in user_data:
+        # Check if email is already taken
+        existing = db.query(User).filter(User.email == user_data["email"]).first()
+        if existing and existing.id != current_user.id:
+             raise HTTPException(status_code=400, detail="Email already taken")
+        current_user.email = user_data["email"]
+        
+    if "password" in user_data:
+        current_user.hashed_password = get_password_hash(user_data["password"])
+        
+    db.commit()
+    db.refresh(current_user)
+    return {"message": "Profile updated successfully"}
+
+
 @router.post("/verify-email/{token}")
 async def verify_email(token: str, db: Session = Depends(get_db)):
     """Verify email with token"""

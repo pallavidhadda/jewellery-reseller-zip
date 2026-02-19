@@ -27,16 +27,16 @@ A turnkey white-label eCommerce platform for jewelry resellers to create branded
    This will install all dependencies and seed the database.
 
 2. **Start the backend:**
-   ```bash
-   start_backend.bat
-   ```
+   - **Mac:** Run `./start_backend.sh`
+   - **Windows:** Run `start_backend.bat`
    Backend runs at: http://localhost:8000
 
 3. **Start the frontend (new terminal):**
-   ```bash
-   start_frontend.bat
-   ```
+   - **Mac:** Run `./start_frontend.sh`
+   - **Windows:** Run `start_frontend.bat`
    Frontend runs at: http://localhost:3000
+
+See [RUN_LOCAL.md](./RUN_LOCAL.md) for detailed Mac instructions.
 
 ### Demo Credentials
 
