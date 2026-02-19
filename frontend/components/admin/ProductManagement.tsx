@@ -64,7 +64,7 @@ export default function ProductManagement() {
 
     const loadPendingCount = async () => {
         try {
-            const data = await api.getPendingProducts({ per_page: 1 });
+            const data = await api.getPendingProducts({ per_page: 1 }) as any;
             setPendingCount(data.total || 0);
         } catch { }
     };

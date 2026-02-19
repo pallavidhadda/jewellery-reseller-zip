@@ -206,6 +206,12 @@ async def publish_store(
     """Publish the storefront"""
     reseller = get_reseller_for_user(current_user, db)
     
+    if not reseller.is_approved:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Your account is pending admin approval. You cannot publish your store yet."
+        )
+    
     # Check requirements
     if not reseller.business_name:
         raise HTTPException(

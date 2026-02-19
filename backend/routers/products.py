@@ -46,7 +46,18 @@ async def get_catalog(
     db: Session = Depends(get_db)
 ):
     """Browse manufacturer product catalog"""
+    # Filter for active products
     query = db.query(Product).filter(Product.is_active == True)
+    
+    # Marketplace logic: 
+    # 1. Manufacturer products are always public if active
+    # 2. Reseller products only show if show_in_marketplace is True
+    query = query.filter(
+        or_(
+            Product.source == "manufacturer",
+            Product.show_in_marketplace == True
+        )
+    )
     
     # Apply filters
     if category:
@@ -442,6 +453,7 @@ async def get_my_inventory(
             "primary_image": p.primary_image,
             "approval_status": p.approval_status,
             "is_active": p.is_active,
+            "show_in_marketplace": p.show_in_marketplace,
             "source": p.source,
             "rejection_reason": meta.get("rejection_reason"),
             "ai_metadata": meta,
@@ -496,6 +508,7 @@ async def create_my_inventory(
         source="reseller_upload",
         approval_status="pending",
         is_active=False,
+        show_in_marketplace=False,
         ai_metadata=product_data.get("ai_metadata", {})
     )
     
@@ -503,6 +516,7 @@ async def create_my_inventory(
     try:
         db.commit()
         db.refresh(new_product)
+        print(f"[OK] Reseller inventory created: {new_product.id} - {new_product.name} (Reseller: {reseller.id})")
         return new_product
     except Exception as e:
         db.rollback()
@@ -533,8 +547,8 @@ async def toggle_marketplace_visibility(
             detail="Only approved products can be toggled for marketplace visibility"
         )
     
-    product.is_active = not product.is_active
+    product.show_in_marketplace = not product.show_in_marketplace
     db.commit()
     
-    status_text = "visible in marketplace" if product.is_active else "hidden from marketplace"
-    return {"message": f"Product is now {status_text}", "is_active": product.is_active}
+    status_text = "visible in marketplace" if product.show_in_marketplace else "hidden from marketplace"
+    return {"message": f"Product is now {status_text}", "is_active": product.show_in_marketplace}

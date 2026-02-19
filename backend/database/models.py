@@ -79,6 +79,7 @@ class Reseller(Base):
     
     # Status
     is_onboarded = Column(Boolean, default=False)
+    is_approved = Column(Boolean, default=False)
     is_published = Column(Boolean, default=False)
     
     created_at = Column(DateTime(timezone=True), server_default=func.now())
@@ -167,6 +168,7 @@ class Product(Base):
     source = Column(String(50), default="manufacturer")  # manufacturer, reseller_upload
     reseller_id = Column(Integer, ForeignKey("resellers.id"), nullable=True)
     approval_status = Column(String(50), default="approved")  # pending, approved, rejected
+    show_in_marketplace = Column(Boolean, default=True)
     ai_metadata = Column(JSON, default=dict)
     
     created_at = Column(DateTime(timezone=True), server_default=func.now())

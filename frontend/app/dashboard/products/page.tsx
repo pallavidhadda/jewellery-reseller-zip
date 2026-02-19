@@ -49,7 +49,7 @@ export default function ProductsPage() {
                 const myProductList = Array.isArray(myProductsResponse) ? myProductsResponse : (myProductsResponse as any).items || [];
                 setMyProducts(myProductList as MyProduct[]);
             } else if (activeTab === 'own-inventory') {
-                const data = await api.getMyOwnInventory({ search, status: sourceFilter || undefined });
+                const data = await api.getMyOwnInventory({ search, status: sourceFilter || undefined }) as any;
                 setOwnInventory(data.items || []);
             }
         } catch (err) {
@@ -91,7 +91,7 @@ export default function ProductsPage() {
             await api.addProduct(product.id, price);
             setMessage({ type: 'success', text: 'Product added to your store!' });
             setPriceInput({ ...priceInput, [product.id]: '' });
-            setAddedProductIds(prev => new Set([...prev, product.id]));
+            setAddedProductIds(prev => new Set([...Array.from(prev), product.id]));
             setTimeout(() => loadData(), 500);
         } catch (err: any) {
             setMessage({ type: 'error', text: err.message || 'Failed to add product' });
@@ -113,7 +113,7 @@ export default function ProductsPage() {
     const handleToggleMarketplace = async (productId: number) => {
         setTogglingId(productId);
         try {
-            const result = await api.toggleMarketplaceVisibility(productId);
+            const result = await api.toggleMarketplaceVisibility(productId) as any;
             setMessage({ type: 'success', text: result.message || 'Visibility updated' });
             loadData();
         } catch (err: any) {
@@ -339,14 +339,14 @@ export default function ProductsPage() {
                                         <button
                                             onClick={() => handleToggleMarketplace(item.id)}
                                             disabled={togglingId === item.id}
-                                            className={`w-full py-2.5 rounded-xl text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2 transition-all ${item.is_active
+                                            className={`w-full py-2.5 rounded-xl text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2 transition-all ${item.show_in_marketplace
                                                 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
                                                 : 'bg-bg-secondary text-text-muted border border-border-light hover:bg-bg-accent'
                                                 } ${togglingId === item.id ? 'opacity-50' : ''}`}
                                         >
                                             {togglingId === item.id ? (
                                                 <div className="w-4 h-4 border-2 border-current/30 border-t-current rounded-full animate-spin" />
-                                            ) : item.is_active ? (
+                                            ) : item.show_in_marketplace ? (
                                                 <><Eye size={14} /> Visible in Marketplace</>
                                             ) : (
                                                 <><EyeOff size={14} /> Add to Marketplace</>

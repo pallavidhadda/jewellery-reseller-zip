@@ -20,6 +20,7 @@ export interface Reseller {
     address?: string;
     is_published: boolean;
     is_onboarded: boolean;
+    is_approved: boolean;
 }
 
 export interface DashboardStats {

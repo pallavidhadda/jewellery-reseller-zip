@@ -89,7 +89,7 @@ async def get_current_verified_user(current_user: User = Depends(get_current_act
     return current_user
 
 async def require_reseller(current_user: User = Depends(get_current_verified_user)) -> User:
-    if current_user.role != "reseller":
+    if current_user.role not in ["reseller", "admin"]:
         raise HTTPException(status_code=403, detail="Reseller access required")
     return current_user
 

@@ -234,6 +234,8 @@ async def update_reseller_status(
     if user:
         user.is_active = is_active
     
+    reseller.is_approved = is_active
+    
     if not is_active:
         reseller.is_published = False
     
@@ -432,6 +434,7 @@ async def create_global_product(
         manufacturer_id=int(product_data.get("manufacturer_id")) if product_data.get("manufacturer_id") else None,
         description=product_data.get("description"),
         base_price=float(product_data.get("base_price") or 0),
+        msrp=float(product_data.get("retail_price") or product_data.get("msrp") or 0),
         sku=sku,
         category=product_data.get("category"),
         material=product_data.get("material"),
@@ -439,12 +442,14 @@ async def create_global_product(
         source="manufacturer",
         approval_status="approved",
         is_active=product_data.get("is_active", True),
+        show_in_marketplace=True,  # Global products always show in marketplace
         stock_quantity=int(product_data.get("stock_quantity", 0))
     )
     db.add(new_product)
     try:
         db.commit()
         db.refresh(new_product)
+        print(f"[OK] Global product created: {new_product.id} - {new_product.name}")
         return new_product
     except Exception as e:
         db.rollback()

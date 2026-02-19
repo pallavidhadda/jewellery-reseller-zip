@@ -116,11 +116,11 @@ export default function AdminResellersPage() {
                                             </td>
                                             <td className="p-5 text-text-secondary font-light">{r.slug || '—'}</td>
                                             <td className="p-5 text-center">
-                                                <span className={`inline-block px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest ${r.user?.is_active
+                                                <span className={`inline-block px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest ${r.is_approved
                                                     ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                                                     : 'bg-amber-50 text-amber-600 border border-amber-200'
                                                     }`}>
-                                                    {r.user?.is_active ? 'Active / Approved' : 'Pending / Disabled'}
+                                                    {r.is_approved ? 'Approved' : 'Pending'}
                                                 </span>
                                             </td>
                                             <td className="p-5 text-center text-text-secondary">{r.commission_rate || 0}%</td>

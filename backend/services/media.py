@@ -31,7 +31,8 @@ def save_base64_image(base64_str: str, folder: str = "products") -> Optional[str
         with open(filepath, "wb") as f:
             f.write(base64.b64decode(imgstr))
             
+        print(f"[OK] Image saved to: {filepath}")
         return f"/uploads/{folder}/{filename}"
     except Exception as e:
-        print(f"Error saving base64 image: {e}")
+        print(f"[ERROR] Failed to save base64 image: {e}")
         return None

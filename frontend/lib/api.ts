@@ -148,9 +148,21 @@ class ApiClient {
     getMediaUrl(path: string | null | undefined) {
         if (!path) return '';
         if (path.startsWith('http') || path.startsWith('data:')) return path;
-        // The path usually starts with /uploads, so we just prepend the base URL
+
+        // Normalize path
+        let normalizedPath = path;
+        if (!normalizedPath.startsWith('/')) {
+            normalizedPath = '/' + normalizedPath;
+        }
+
         const backendBase = this.baseUrl.replace(/\/api$/, '');
-        return `${backendBase}${path.startsWith('/') ? '' : '/'}${path}`;
+
+        // If the path already includes the domain (sometimes happens in seed data)
+        if (normalizedPath.includes('http')) {
+            return normalizedPath;
+        }
+
+        return `${backendBase}${normalizedPath}`;
     }
 
     async getDashboardStats() {
