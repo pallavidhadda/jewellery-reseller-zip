@@ -1,6 +1,11 @@
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session, joinedload
 from sqlalchemy import func, or_
+from datetime import datetime
+import re
+import os
+import base64
+import uuid
 from typing import Optional, List
 
 from database.database import get_db
@@ -10,6 +15,7 @@ from database.schemas import (
     ResellerProductResponse, BulkPriceUpdate
 )
 from routers.auth import get_current_active_user, require_reseller
+from services.media import save_base64_image
 
 router = APIRouter(prefix="/products", tags=["Products"])
 
@@ -385,3 +391,150 @@ async def bulk_update_prices(
         "updated": updated,
         "errors": errors
     }
+
+# ============== OWN INVENTORY (Reseller's Uploaded Products) ==============
+
+@router.get("/my-inventory")
+async def get_my_inventory(
+    status_filter: Optional[str] = Query(None, alias="status", description="Filter by approval_status: pending, approved, rejected"),
+    search: Optional[str] = None,
+    page: int = Query(1, ge=1),
+    per_page: int = Query(20, ge=1, le=100),
+    current_user: User = Depends(require_reseller),
+    db: Session = Depends(get_db)
+):
+    """Get reseller's own uploaded inventory (source=reseller_upload)"""
+    reseller = get_reseller_for_user(current_user, db)
+    
+    query = db.query(Product).filter(
+        Product.source == "reseller_upload",
+        Product.reseller_id == reseller.id
+    )
+    
+    if status_filter:
+        query = query.filter(Product.approval_status == status_filter)
+    
+    if search:
+        query = query.filter(
+            or_(
+                Product.name.ilike(f"%{search}%"),
+                Product.category.ilike(f"%{search}%")
+            )
+        )
+    
+    total = query.count()
+    offset = (page - 1) * per_page
+    products = query.order_by(Product.created_at.desc()).offset(offset).limit(per_page).all()
+    
+    # Build response with approval info
+    items = []
+    for p in products:
+        meta = p.ai_metadata or {}
+        items.append({
+            "id": p.id,
+            "name": p.name,
+            "slug": p.slug,
+            "description": p.description,
+            "category": p.category,
+            "material": p.material,
+            "base_price": p.base_price,
+            "stock_quantity": p.stock_quantity,
+            "primary_image": p.primary_image,
+            "approval_status": p.approval_status,
+            "is_active": p.is_active,
+            "source": p.source,
+            "rejection_reason": meta.get("rejection_reason"),
+            "ai_metadata": meta,
+            "created_at": p.created_at.isoformat() if p.created_at else None,
+        })
+    
+    return {
+        "items": items,
+        "total": total,
+        "page": page,
+        "pages": (total + per_page - 1) // per_page
+    }
+
+@router.post("/my-inventory")
+async def create_my_inventory(
+    product_data: dict,
+    current_user: User = Depends(require_reseller),
+    db: Session = Depends(get_db)
+):
+    """Create a new product in reseller's own inventory (pending approval)"""
+    reseller = get_reseller_for_user(current_user, db)
+    
+    # Generate unique slug from name
+    name = product_data.get("name", "unnamed-product")
+    base_slug = name.lower().replace(" ", "-")
+    base_slug = re.sub(r'[^a-z0-9-]', '', base_slug)
+    slug = base_slug
+    counter = 1
+    while db.query(Product).filter(Product.slug == slug).first():
+        slug = f"{base_slug}-{counter}"
+        counter += 1
+        
+    # Handle image upload if it's base64
+    primary_image = product_data.get("primary_image")
+    if primary_image and primary_image.startswith("data:image"):
+        primary_image = save_base64_image(primary_image)
+    
+    # Extract fields
+    new_product = Product(
+        name=product_data.get("name"),
+        slug=slug,
+        description=product_data.get("description"),
+        short_description=product_data.get("description", "")[:100],
+        base_price=float(product_data.get("base_price", 0)),
+        msrp=float(product_data.get("retail_price", 0)),
+        sku=product_data.get("sku", f"RES-{int(datetime.now().timestamp())}"),
+        category=product_data.get("category"),
+        material=product_data.get("material"),
+        primary_image=primary_image,
+        stock_quantity=int(product_data.get("stock_quantity", 0)),
+        reseller_id=reseller.id,
+        source="reseller_upload",
+        approval_status="pending",
+        is_active=False,
+        ai_metadata=product_data.get("ai_metadata", {})
+    )
+    
+    db.add(new_product)
+    try:
+        db.commit()
+        db.refresh(new_product)
+        return new_product
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.post("/my-inventory/{product_id}/toggle-marketplace")
+async def toggle_marketplace_visibility(
+    product_id: int,
+    current_user: User = Depends(require_reseller),
+    db: Session = Depends(get_db)
+):
+    """Toggle whether an approved own-inventory product is visible in the marketplace catalog"""
+    reseller = get_reseller_for_user(current_user, db)
+    
+    product = db.query(Product).filter(
+        Product.id == product_id,
+        Product.source == "reseller_upload",
+        Product.reseller_id == reseller.id
+    ).first()
+    
+    if not product:
+        raise HTTPException(status_code=404, detail="Product not found in your inventory")
+    
+    if product.approval_status != "approved":
+        raise HTTPException(
+            status_code=400,
+            detail="Only approved products can be toggled for marketplace visibility"
+        )
+    
+    product.is_active = not product.is_active
+    db.commit()
+    
+    status_text = "visible in marketplace" if product.is_active else "hidden from marketplace"
+    return {"message": f"Product is now {status_text}", "is_active": product.is_active}

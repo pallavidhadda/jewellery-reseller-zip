@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, CreditCard, Truck, Shield, Loader2, CheckCircle, Gem } from 'lucide-react';
+import { ArrowLeft, MessageCircle, Truck, Shield, Loader2, CheckCircle, Gem } from 'lucide-react';
 import api from '@/lib/api';
 import { useCartStore } from '@/lib/store';
 import { getThemeStyles } from '@/lib/theme-utils';
@@ -88,6 +88,33 @@ export default function CheckoutPage() {
     const theme = store?.config?.theme || 'heritage';
     const styles = getThemeStyles(theme);
 
+    const getWhatsAppLink = () => {
+        // Try to find a phone number in multiple locations
+        const phoneFromStore = store?.store?.whatsapp || store?.store?.phone;
+        const phoneFromSocial = store?.config?.social_links?.whatsapp;
+        let phone = phoneFromStore || phoneFromSocial;
+
+        if (!phone) return '#';
+
+        // Clean phone number
+        phone = phone.toString().replace(/\D/g, '');
+        if (phone.length === 10) phone = '91' + phone;
+        else if (phone.length > 10 && !phone.startsWith('91')) {
+            // If it's more than 10 digits but doesn't start with 91, it might have another country code or be malformed
+            // but for this app we'll assume it needs 91 if it's 10 digits.
+        }
+
+        const message = `Hi ${store?.store?.name}, I just placed Order #${orderNumber}.
+        
+My Details:
+Name: ${formData.customer_name}
+Total Amount: ₹${grandTotal.toLocaleString()}
+
+Please confirm my order and share payment details.`;
+
+        return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+    };
+
     if (initializing) {
         return (
             <div className="min-h-screen flex items-center justify-center bg-gray-50 text-neutral-900">
@@ -103,20 +130,34 @@ export default function CheckoutPage() {
                     <div className="w-16 h-16 bg-green-50 rounded-full flex items-center justify-center mx-auto mb-6">
                         <CheckCircle className="w-8 h-8 text-green-600" />
                     </div>
-                    <h1 className={`text-2xl ${styles.fontDisplay} font-medium text-gray-900 mb-2`}>Order Confirmed</h1>
+                    <h1 className={`text-2xl ${styles.fontDisplay} font-medium text-gray-900 mb-2`}>Order Placed Successfully!</h1>
                     <p className="text-gray-600 mb-4 text-sm font-light">
-                        Thank you for your purchase. Your order number is:
+                        Your order <strong>#{orderNumber}</strong> has been created.
                     </p>
-                    <p className="text-xl font-mono font-bold mb-6" style={{ color: primaryColor }}>{orderNumber}</p>
-                    <p className="text-xs text-gray-400 mb-8 uppercase tracking-widest">
-                        Check your email {formData.customer_email} for details
-                    </p>
+
+                    <div className="bg-yellow-50 border border-yellow-100 p-4 rounded-lg mb-6 text-left">
+                        <p className="text-xs text-yellow-800 font-medium mb-1">⚠️ Payment Pending</p>
+                        <p className="text-xs text-yellow-700">
+                            To finalize your order, please contact us on WhatsApp to arrange payment.
+                        </p>
+                    </div>
+
+                    <a
+                        href={getWhatsAppLink()}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`w-full inline-flex items-center justify-center gap-2 px-8 py-4 text-white ${styles.buttonRadius} text-sm font-bold uppercase tracking-widest hover:opacity-90 transition-all mb-4`}
+                        style={{ backgroundColor: '#25D366' }} // WhatsApp Green
+                    >
+                        <MessageCircle className="w-5 h-5" />
+                        Complete on WhatsApp
+                    </a>
+
                     <Link
                         href={`/store/${slug}`}
-                        className={`inline-flex items-center gap-2 px-8 py-3 text-white ${styles.buttonRadius} text-xs font-bold uppercase tracking-widest hover:opacity-90 transition-all`}
-                        style={{ backgroundColor: primaryColor }}
+                        className="text-xs text-gray-500 hover:text-gray-900 underline"
                     >
-                        Continue Shopping
+                        Return to Store
                     </Link>
                 </div>
             </div>
@@ -313,11 +354,14 @@ export default function CheckoutPage() {
                                     <Loader2 className="w-5 h-5 animate-spin" />
                                 ) : (
                                     <>
-                                        <CreditCard className="w-5 h-5" />
-                                        Confirm Order - ₹{grandTotal.toLocaleString()}
+                                        <CheckCircle className="w-5 h-5" />
+                                        Place Order - ₹{grandTotal.toLocaleString()}
                                     </>
                                 )}
                             </button>
+                            <p className="text-center text-xs text-neutral-400 mt-4">
+                                You will be redirected to WhatsApp for payment confirmation after placing the order.
+                            </p>
                         </form>
                     </div>
 
@@ -377,8 +421,8 @@ export default function CheckoutPage() {
                                     <p className="text-[9px] font-bold uppercase tracking-widest text-neutral-500">Secure Vault</p>
                                 </div>
                                 <div>
-                                    <CreditCard className="w-5 h-5 mx-auto mb-2" style={{ color: primaryColor }} />
-                                    <p className="text-[9px] font-bold uppercase tracking-widest text-neutral-500">All Cards</p>
+                                    <MessageCircle className="w-5 h-5 mx-auto mb-2" style={{ color: primaryColor }} />
+                                    <p className="text-[9px] font-bold uppercase tracking-widest text-neutral-500">WhatsApp Support</p>
                                 </div>
                             </div>
                         </div>

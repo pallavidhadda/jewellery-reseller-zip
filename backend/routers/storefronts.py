@@ -55,7 +55,9 @@ async def get_storefront(
             "font_family": reseller.font_family,
             "homepage_title": reseller.homepage_title,
             "homepage_tagline": reseller.homepage_tagline,
-            "meta_description": reseller.meta_description
+            "meta_description": reseller.meta_description,
+            "phone": reseller.phone,
+            "whatsapp": config.social_links.get("whatsapp") if config and config.social_links else None
         },
         "config": {
             "theme": config.theme if config else "elegant",

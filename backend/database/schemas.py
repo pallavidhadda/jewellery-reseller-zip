@@ -175,7 +175,7 @@ class ProductUpdate(BaseModel):
 
 class ProductResponse(BaseModel):
     id: int
-    manufacturer_id: int
+    manufacturer_id: Optional[int] = None
     name: str
     slug: str
     description: Optional[str]
@@ -195,6 +195,9 @@ class ProductResponse(BaseModel):
     is_featured: bool
     tags: List[str]
     specifications: Dict[str, Any]
+    source: str = "manufacturer"
+    reseller_id: Optional[int] = None
+    approval_status: str = "approved"
     created_at: datetime
     
     class Config:
