@@ -1,4 +1,5 @@
-import google.generativeai as genai
+from google import genai
+from google.genai import types
 import os
 import json
 from datetime import datetime
@@ -16,8 +17,9 @@ router = APIRouter(prefix="/ai", tags=["AI"])
 
 # Configure Gemini
 api_key = os.getenv("GEMINI_API_KEY")
+client = None
 if api_key:
-    genai.configure(api_key=api_key)
+    client = genai.Client(api_key=api_key)
 
 generation_config = {
     "temperature": 0.4,
@@ -27,22 +29,22 @@ generation_config = {
 }
 
 safety_settings = [
-    {
-        "category": "HARM_CATEGORY_HARASSMENT",
-        "threshold": "BLOCK_MEDIUM_AND_ABOVE"
-    },
-    {
-        "category": "HARM_CATEGORY_HATE_SPEECH",
-        "threshold": "BLOCK_MEDIUM_AND_ABOVE"
-    },
-    {
-        "category": "HARM_CATEGORY_SEXUALLY_EXPLICIT",
-        "threshold": "BLOCK_MEDIUM_AND_ABOVE"
-    },
-    {
-        "category": "HARM_CATEGORY_DANGEROUS_CONTENT",
-        "threshold": "BLOCK_MEDIUM_AND_ABOVE"
-    },
+    types.SafetySetting(
+        category="HARM_CATEGORY_HARASSMENT",
+        threshold="BLOCK_MEDIUM_AND_ABOVE"
+    ),
+    types.SafetySetting(
+        category="HARM_CATEGORY_HATE_SPEECH",
+        threshold="BLOCK_MEDIUM_AND_ABOVE"
+    ),
+    types.SafetySetting(
+        category="HARM_CATEGORY_SEXUALLY_EXPLICIT",
+        threshold="BLOCK_MEDIUM_AND_ABOVE"
+    ),
+    types.SafetySetting(
+        category="HARM_CATEGORY_DANGEROUS_CONTENT",
+        threshold="BLOCK_MEDIUM_AND_ABOVE"
+    ),
 ]
 
 # Prompt for Jewelry Analysis
@@ -67,7 +69,7 @@ async def analyze_product(
 ):
     """Analyze a jewelry image using Gemini and return product details."""
     
-    if not api_key:
+    if not client:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="AI service is not configured (Missing API Key)."
@@ -104,13 +106,14 @@ async def analyze_product(
         image = Image.open(io.BytesIO(content))
         
         # 3. Call Gemini API
-        model = genai.GenerativeModel(
-            model_name="gemini-1.5-flash",
-            generation_config=generation_config,
-            safety_settings=safety_settings
+        response = client.models.generate_content(
+            model="gemini-1.5-flash",
+            contents=[JEWELRY_PROMPT, image],
+            config=types.GenerateContentConfig(
+                generation_config=generation_config,
+                safety_settings=safety_settings,
+            )
         )
-        
-        response = model.generate_content([JEWELRY_PROMPT, image])
         
         # 4. Parse Response
         try:

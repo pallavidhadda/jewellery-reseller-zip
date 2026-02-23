@@ -108,6 +108,7 @@ export default function CartSidebar({
                             </div>
                             <Link
                                 href={`/store/${slug}/checkout`}
+                                onClick={onClose}
                                 className={`w-full flex items-center justify-center gap-3 h-14 text-white ${styles.buttonRadius} font-bold uppercase tracking-widest text-xs hover:opacity-90 transition-opacity`}
                                 style={{ backgroundColor: primaryColor }}
                             >

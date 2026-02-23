@@ -43,6 +43,12 @@ export default function SettingsPage() {
         whatsapp: ''
     });
 
+    // Storefront Copy
+    const [heroTitle, setHeroTitle] = useState('');
+    const [heroSubtitle, setHeroSubtitle] = useState('');
+    const [heroCtaText, setHeroCtaText] = useState('Shop Collection');
+    const [footerText, setFooterText] = useState('');
+
     useEffect(() => {
         loadData();
     }, []);
@@ -60,7 +66,11 @@ export default function SettingsPage() {
             logoUrl,
             bannerUrl,
             selectedTheme,
-            socialLinks
+            socialLinks,
+            heroTitle,
+            heroSubtitle,
+            heroCtaText,
+            footerText
         };
 
         const initial = initialState.current;
@@ -73,10 +83,14 @@ export default function SettingsPage() {
             currentSettings.logoUrl !== initial.logoUrl ||
             currentSettings.bannerUrl !== initial.bannerUrl ||
             currentSettings.selectedTheme !== initial.selectedTheme ||
+            currentSettings.heroTitle !== initial.heroTitle ||
+            currentSettings.heroSubtitle !== initial.heroSubtitle ||
+            currentSettings.heroCtaText !== initial.heroCtaText ||
+            currentSettings.footerText !== initial.footerText ||
             JSON.stringify(currentSettings.socialLinks) !== JSON.stringify(initial.socialLinks);
 
         setIsDirty(hasChanges);
-    }, [businessName, description, phone, address, accentColor, logoUrl, bannerUrl, selectedTheme, socialLinks]);
+    }, [businessName, description, phone, address, accentColor, logoUrl, bannerUrl, selectedTheme, socialLinks, heroTitle, heroSubtitle, heroCtaText, footerText]);
 
     const loadData = async () => {
         setLoading(true);
@@ -98,7 +112,11 @@ export default function SettingsPage() {
                     facebook: config.social_links?.facebook || '',
                     twitter: config.social_links?.twitter || '',
                     whatsapp: config.social_links?.whatsapp || ''
-                }
+                },
+                heroTitle: config.hero_title || '',
+                heroSubtitle: config.hero_subtitle || '',
+                heroCtaText: config.hero_cta_text || 'Shop Collection',
+                footerText: config.footer_text || ''
             };
 
             setBusinessName(initialData.businessName);
@@ -110,6 +128,10 @@ export default function SettingsPage() {
             setBannerUrl(initialData.bannerUrl);
             setSelectedTheme(initialData.selectedTheme);
             setSocialLinks(initialData.socialLinks);
+            setHeroTitle(initialData.heroTitle);
+            setHeroSubtitle(initialData.heroSubtitle);
+            setHeroCtaText(initialData.heroCtaText);
+            setFooterText(initialData.footerText);
 
             initialState.current = initialData;
         } catch (err: any) {
@@ -170,7 +192,11 @@ export default function SettingsPage() {
             await api.updateStorefrontConfig({
                 social_links: socialLinks,
                 hero_image: bannerUrl,
-                theme: selectedTheme
+                theme: selectedTheme,
+                hero_title: heroTitle,
+                hero_subtitle: heroSubtitle,
+                hero_cta_text: heroCtaText,
+                footer_text: footerText
             });
 
             setReseller(updatedProfile as any);
@@ -185,7 +211,11 @@ export default function SettingsPage() {
                 logoUrl,
                 bannerUrl,
                 selectedTheme,
-                socialLinks
+                socialLinks,
+                heroTitle,
+                heroSubtitle,
+                heroCtaText,
+                footerText
             };
             setIsDirty(false);
 
@@ -381,6 +411,30 @@ export default function SettingsPage() {
                                                     <span className="text-[10px] text-text-muted font-light mt-1 px-4">Landscape format (Hero section)</span>
                                                 </label>
                                             )}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="bg-white p-8 rounded-[2rem] border border-border-light shadow-sm space-y-6">
+                                    <h3 className="font-display text-lg font-medium border-b border-bg-secondary pb-4 text-text-primary">Storefront Copy</h3>
+                                    <div className="grid gap-6">
+                                        <div>
+                                            <label className="text-[10px] font-medium text-text-muted uppercase tracking-[0.2em] mb-2 block">Hero Title</label>
+                                            <input type="text" value={heroTitle} onChange={e => setHeroTitle(e.target.value)} placeholder="e.g. Elegance Redefined" className="w-full px-5 py-3.5 bg-bg-secondary border border-transparent rounded-2xl focus:bg-white focus:border-jaipur-gold/20 outline-none transition-all text-sm font-medium text-text-primary" />
+                                        </div>
+                                        <div>
+                                            <label className="text-[10px] font-medium text-text-muted uppercase tracking-[0.2em] mb-2 block">Hero Subtitle</label>
+                                            <textarea value={heroSubtitle} onChange={e => setHeroSubtitle(e.target.value)} placeholder="e.g. Discover our summer collection of fine jewels..." className="w-full px-5 py-3.5 bg-bg-secondary border border-transparent rounded-2xl focus:bg-white focus:border-jaipur-gold/20 outline-none transition-all text-sm min-h-[80px] font-light text-text-primary" />
+                                        </div>
+                                        <div className="grid sm:grid-cols-2 gap-6">
+                                            <div>
+                                                <label className="text-[10px] font-medium text-text-muted uppercase tracking-[0.2em] mb-2 block">Call to Action Button</label>
+                                                <input type="text" value={heroCtaText} onChange={e => setHeroCtaText(e.target.value)} placeholder="e.g. Shop Collection" className="w-full px-5 py-3.5 bg-bg-secondary border border-transparent rounded-2xl focus:bg-white focus:border-jaipur-gold/20 outline-none transition-all text-sm text-text-primary" />
+                                            </div>
+                                            <div>
+                                                <label className="text-[10px] font-medium text-text-muted uppercase tracking-[0.2em] mb-2 block">Footer Copyright Info</label>
+                                                <input type="text" value={footerText} onChange={e => setFooterText(e.target.value)} placeholder="e.g. © 2024 My Boutique. All Rights Reserved." className="w-full px-5 py-3.5 bg-bg-secondary border border-transparent rounded-2xl focus:bg-white focus:border-jaipur-gold/20 outline-none transition-all text-sm text-text-primary" />
+                                            </div>
                                         </div>
                                     </div>
                                 </div>

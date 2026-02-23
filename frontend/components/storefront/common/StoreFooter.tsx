@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useStorefront } from '@/lib/contexts/StorefrontContext';
-import { Instagram, Facebook, Twitter, Mail, Phone, MapPin } from 'lucide-react';
+import { Instagram, Facebook, Twitter, Mail, Phone, MapPin, Leaf } from 'lucide-react';
 
 export const StoreFooter = () => {
     const { store, theme } = useStorefront();
@@ -13,37 +13,37 @@ export const StoreFooter = () => {
             case 'heritage':
             case 'royal':
                 return (
-                    <footer className="bg-[#1A1110] text-[#D4AF37] pt-24 pb-12">
+                    <footer className="bg-[var(--theme-primary)] text-[var(--theme-accent)] pt-24 pb-12">
                         <div className="max-w-7xl mx-auto px-6 lg:px-10">
-                            <div className="grid md:grid-cols-4 gap-16 mb-20 border-b border-[#D4AF37]/10 pb-20">
+                            <div className="grid md:grid-cols-4 gap-16 mb-20 border-b border-[var(--theme-accent)]/10 pb-20">
                                 <div className="md:col-span-2 space-y-8">
                                     <h3 className="font-display text-3xl italic tracking-tight">{store?.store?.name}</h3>
-                                    <p className="text-[#D4AF37]/60 font-light leading-relaxed max-w-sm">
-                                        {store?.store?.description || "Preserving the timeless artistry of Jaipur's royal heritage through hand-crafted fine jewelry."}
+                                    <p className="text-[var(--theme-accent)]/60 font-light leading-relaxed max-w-sm">
+                                        {store?.config?.footer_text || "Preserving the timeless artistry of Jaipur's royal heritage through hand-crafted fine jewelry."}
                                     </p>
                                     <div className="flex gap-4">
-                                        <a href="#" className="w-10 h-10 border border-[#D4AF37]/20 flex items-center justify-center rounded-full hover:bg-[#D4AF37] hover:text-[#1A1110] transition-all"><Instagram size={18} /></a>
-                                        <a href="#" className="w-10 h-10 border border-[#D4AF37]/20 flex items-center justify-center rounded-full hover:bg-[#D4AF37] hover:text-[#1A1110] transition-all"><Facebook size={18} /></a>
+                                        {store?.config?.social_links?.instagram && <a href={store.config.social_links.instagram} target="_blank" rel="noreferrer" className="w-10 h-10 border border-[var(--theme-accent)]/20 flex items-center justify-center rounded-full hover:bg-[var(--theme-accent)] hover:text-[var(--theme-primary)] transition-all"><Instagram size={18} /></a>}
+                                        {store?.config?.social_links?.facebook && <a href={store.config.social_links.facebook} target="_blank" rel="noreferrer" className="w-10 h-10 border border-[var(--theme-accent)]/20 flex items-center justify-center rounded-full hover:bg-[var(--theme-accent)] hover:text-[var(--theme-primary)] transition-all"><Facebook size={18} /></a>}
                                     </div>
                                 </div>
                                 <div className="space-y-6">
                                     <h4 className="text-[10px] font-bold uppercase tracking-[0.3em]">Quick Links</h4>
-                                    <ul className="space-y-4 text-sm font-light text-[#D4AF37]/60">
-                                        <li><Link href={`/store/${store?.store?.slug}`} className="hover:text-[#D4AF37] transition-colors">Collection</Link></li>
-                                        <li><Link href={`/store/${store?.store?.slug}/about`} className="hover:text-[#D4AF37] transition-colors">Our Heritage</Link></li>
-                                        <li><Link href={`/store/${store?.store?.slug}/contact`} className="hover:text-[#D4AF37] transition-colors">Concierge</Link></li>
+                                    <ul className="space-y-4 text-sm font-light text-[var(--theme-accent)]/60">
+                                        <li><Link href={`/store/${store?.store?.slug}`} className="hover:text-[var(--theme-accent)] transition-colors">Collection</Link></li>
+                                        <li><Link href={`/store/${store?.store?.slug}/about`} className="hover:text-[var(--theme-accent)] transition-colors">Our Heritage</Link></li>
+                                        <li><Link href={`/store/${store?.store?.slug}/contact`} className="hover:text-[var(--theme-accent)] transition-colors">Concierge</Link></li>
                                     </ul>
                                 </div>
                                 <div className="space-y-6">
                                     <h4 className="text-[10px] font-bold uppercase tracking-[0.3em]">Atelier</h4>
-                                    <ul className="space-y-4 text-sm font-light text-[#D4AF37]/60">
-                                        <li className="flex gap-3"><MapPin size={14} className="shrink-0" /> {store?.store?.address || "Jaipur, Rajasthan"}</li>
-                                        <li className="flex gap-3"><Phone size={14} className="shrink-0" /> {store?.store?.phone}</li>
-                                        <li className="flex gap-3"><Mail size={14} className="shrink-0" /> {store?.store?.email}</li>
+                                    <ul className="space-y-4 text-sm font-light text-[var(--theme-accent)]/60">
+                                        {store?.store?.address && <li className="flex gap-3"><MapPin size={14} className="shrink-0" /> {store.store.address}</li>}
+                                        {store?.store?.phone && <li className="flex gap-3"><Phone size={14} className="shrink-0" /> {store.store.phone}</li>}
+                                        {store?.store?.email && <li className="flex gap-3"><Mail size={14} className="shrink-0" /> {store.store.email}</li>}
                                     </ul>
                                 </div>
                             </div>
-                            <div className="text-center text-[10px] font-bold uppercase tracking-[0.4em] text-[#D4AF37]/30">
+                            <div className="text-center text-[10px] font-bold uppercase tracking-[0.4em] text-[var(--theme-accent)]/30">
                                 © {new Date().getFullYear()} {store?.store?.name} • Handcrafted in India
                             </div>
                         </div>
@@ -59,8 +59,8 @@ export const StoreFooter = () => {
                                 <div className="md:col-span-2">
                                     <h1 className="text-2xl font-light tracking-tighter mb-8 italic uppercase">{store?.store?.name}.</h1>
                                     <div className="flex gap-8 text-neutral-400">
-                                        <a href="#" className="hover:text-black transition-colors"><Instagram size={20} /></a>
-                                        <a href="#" className="hover:text-black transition-colors"><Twitter size={20} /></a>
+                                        {store?.config?.social_links?.instagram && <a href={store.config.social_links.instagram} target="_blank" rel="noreferrer" className="hover:text-black transition-colors"><Instagram size={20} /></a>}
+                                        {store?.config?.social_links?.facebook && <a href={store.config.social_links.facebook} target="_blank" rel="noreferrer" className="hover:text-black transition-colors"><Facebook size={20} /></a>}
                                     </div>
                                 </div>
                                 <div className="space-y-6">
@@ -89,23 +89,23 @@ export const StoreFooter = () => {
             case 'bloom':
             case 'artisan':
                 return (
-                    <footer className="bg-emerald-900 text-white rounded-t-[3rem] pt-24 pb-12">
+                    <footer className="bg-[var(--theme-primary)] text-white rounded-t-[3rem] pt-24 pb-12">
                         <div className="max-w-7xl mx-auto px-6 lg:px-10">
                             <div className="grid md:grid-cols-4 gap-16 mb-20">
                                 <div className="md:col-span-2 space-y-8">
                                     <div className="flex items-center gap-3">
-                                        <div className="w-10 h-10 bg-emerald-800 rounded-full flex items-center justify-center">
-                                            <Leaf size={20} className="text-emerald-400" />
+                                        <div className="w-10 h-10 bg-[var(--theme-secondary)]/10 rounded-full flex items-center justify-center">
+                                            <Leaf size={20} className="text-[var(--theme-accent)]" />
                                         </div>
                                         <h3 className="font-display text-2xl font-medium">{store?.store?.name}</h3>
                                     </div>
-                                    <p className="text-emerald-100/60 font-light leading-relaxed max-w-sm">
-                                        {store?.store?.description || "Crating botanical-inspired jewelry where every piece tells a story of nature's beauty."}
+                                    <p className="text-white/60 font-light leading-relaxed max-w-sm">
+                                        {store?.config?.footer_text || store?.store?.description || "Crating botanical-inspired jewelry where every piece tells a story of nature's beauty."}
                                     </p>
                                 </div>
                                 <div className="space-y-6">
-                                    <h4 className="text-[10px] font-bold uppercase tracking-widest text-emerald-400">The Garden</h4>
-                                    <ul className="space-y-4 text-sm font-light text-emerald-100/60">
+                                    <h4 className="text-[10px] font-bold uppercase tracking-widest text-[var(--theme-accent)]">The Garden</h4>
+                                    <ul className="space-y-4 text-sm font-light text-white/60">
                                         <li><Link href={`/store/${store?.store?.slug}`} className="hover:text-white transition-colors">Our Pieces</Link></li>
                                         <li><Link href={`/store/${store?.store?.slug}/about`} className="hover:text-white transition-colors">The Artisan</Link></li>
                                         <li><Link href={`/store/${store?.store?.slug}/contact`} className="hover:text-white transition-colors">Connect</Link></li>
@@ -113,12 +113,12 @@ export const StoreFooter = () => {
                                 </div>
                                 <div className="flex flex-col justify-end">
                                     <div className="flex gap-6 mb-8">
-                                        <a href="#" className="hover:scale-110 transition-transform"><Instagram /></a>
-                                        <a href="#" className="hover:scale-110 transition-transform"><Facebook /></a>
+                                        {store?.config?.social_links?.instagram && <a href={store.config.social_links.instagram} target="_blank" rel="noreferrer" className="hover:scale-110 transition-transform"><Instagram /></a>}
+                                        {store?.config?.social_links?.facebook && <a href={store.config.social_links.facebook} target="_blank" rel="noreferrer" className="hover:scale-110 transition-transform"><Facebook /></a>}
                                     </div>
                                 </div>
                             </div>
-                            <div className="text-center text-[10px] font-medium tracking-[0.3em] text-emerald-100/30 border-t border-white/5 pt-12">
+                            <div className="text-center text-[10px] font-medium tracking-[0.3em] text-white/30 border-t border-white/5 pt-12">
                                 CURATED BY {store?.store?.name.toUpperCase()} • {new Date().getFullYear()}
                             </div>
                         </div>
@@ -154,9 +154,8 @@ export const StoreFooter = () => {
                                     <div className="space-y-8">
                                         <h4 className="text-[10px] font-bold uppercase tracking-[0.5em]" style={{ color: primaryColor }}>Social</h4>
                                         <ul className="space-y-4 text-[11px] font-black uppercase tracking-widest text-white/40">
-                                            <li><a href="#" className="hover:text-white transition-colors">Behance</a></li>
-                                            <li><a href="#" className="hover:text-white transition-colors">Instagram</a></li>
-                                            <li><a href="#" className="hover:text-white transition-colors">LinkedIn</a></li>
+                                            {store?.config?.social_links?.instagram && <li><a href={store.config.social_links.instagram} target="_blank" rel="noreferrer" className="hover:text-white transition-colors">Instagram</a></li>}
+                                            {store?.config?.social_links?.facebook && <li><a href={store.config.social_links.facebook} target="_blank" rel="noreferrer" className="hover:text-white transition-colors">Facebook</a></li>}
                                         </ul>
                                     </div>
                                 </div>

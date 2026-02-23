@@ -72,7 +72,7 @@ export default function ArtisanBloomTemplate({
             </section>
 
             {/* Bloom Category Selection */}
-            <div className="py-16 text-center border-y border-emerald-100 bg-white">
+            <div className="py-16 text-center border-y border-[var(--theme-primary)]/20 bg-white">
                 <div className="max-w-7xl mx-auto px-6">
                     <CategoryFilter
                         categories={categories}
@@ -94,6 +94,7 @@ export default function ArtisanBloomTemplate({
                             storeSlug={store.store.slug}
                             theme="bloom"
                             primaryColor={primaryColor}
+                            onAddToCart={onAddToCart}
                         />
                     ))}
                 </div>

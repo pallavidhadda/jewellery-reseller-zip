@@ -74,6 +74,7 @@ export default function MinimalistChicTemplate({
                             storeSlug={store.store.slug}
                             theme="chic"
                             primaryColor={brandColor}
+                            onAddToCart={onAddToCart}
                         />
                     ))}
                 </div>

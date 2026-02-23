@@ -104,7 +104,7 @@ export default function OrdersPage() {
     return (
         <DashboardLayout currentPage="orders">
             <header className="sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-border-light px-6 lg:px-10 py-5">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="flex items-center gap-6">
                         <div>
                             <h1 className="text-2xl font-display font-medium text-text-primary tracking-tight">Orders</h1>
@@ -123,9 +123,9 @@ export default function OrdersPage() {
                 </div>
             </header>
 
-            <div className="p-6 lg:p-10 relative z-10 max-w-7xl mx-auto">
-                <div className="flex flex-wrap gap-4 mb-8">
-                    <div className="relative flex-1 min-w-[200px]">
+            <div className="p-4 sm:p-6 lg:p-10 relative z-10 max-w-7xl mx-auto">
+                <div className="flex flex-col sm:flex-row gap-4 mb-6 sm:mb-8">
+                    <div className="relative flex-1 w-full sm:min-w-[200px]">
                         <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
                         <input
                             type="text"
@@ -138,7 +138,7 @@ export default function OrdersPage() {
                     <select
                         value={statusFilter}
                         onChange={(e) => setStatusFilter(e.target.value)}
-                        className="h-[50px] px-4 rounded-2xl bg-white border border-border-light text-sm outline-none focus:border-jaipur-gold/30 transition-all min-w-[180px] font-light"
+                        className="w-full sm:w-auto h-[50px] px-4 rounded-2xl bg-white border border-border-light text-sm outline-none focus:border-jaipur-gold/30 transition-all sm:min-w-[180px] font-light"
                     >
                         <option value="">All Statuses</option>
                         {statuses.map(s => (
@@ -149,27 +149,27 @@ export default function OrdersPage() {
 
                 <div className="bg-white rounded-[2rem] border border-border-light overflow-hidden shadow-sm text-neutral-900">
                     <div className="overflow-x-auto">
-                        <table className="w-full text-left">
-                            <thead>
-                                <tr className="border-b border-border-light bg-bg-secondary/50">
-                                    <th className="px-6 py-4 text-xs font-bold text-text-muted uppercase tracking-widest leading-none">Order Info</th>
-                                    <th className="px-6 py-4 text-xs font-bold text-text-muted uppercase tracking-widest leading-none">Customer</th>
-                                    <th className="px-6 py-4 text-xs font-bold text-text-muted uppercase tracking-widest leading-none">Status</th>
-                                    <th className="px-6 py-4 text-xs font-bold text-text-muted uppercase tracking-widest text-right leading-none">Amount</th>
-                                    <th className="px-6 py-4 text-xs font-bold text-text-muted uppercase tracking-widest text-right leading-none">Commission</th>
-                                    <th className="px-6 py-4 text-xs font-bold text-text-muted uppercase tracking-widest leading-none"></th>
+                        <table className="w-full text-left block md:table">
+                            <thead className="hidden md:table-header-group">
+                                <tr className="border-b border-border-light bg-bg-secondary/50 whitespace-nowrap md:table-row">
+                                    <th className="px-4 md:px-6 py-4 text-xs font-bold text-text-muted uppercase tracking-widest leading-none">Order Info</th>
+                                    <th className="px-4 md:px-6 py-4 text-xs font-bold text-text-muted uppercase tracking-widest leading-none">Customer</th>
+                                    <th className="px-4 md:px-6 py-4 text-xs font-bold text-text-muted uppercase tracking-widest leading-none">Status</th>
+                                    <th className="px-4 md:px-6 py-4 text-xs font-bold text-text-muted uppercase tracking-widest text-right leading-none">Amount</th>
+                                    <th className="px-4 md:px-6 py-4 text-xs font-bold text-text-muted uppercase tracking-widest text-right leading-none">Commission</th>
+                                    <th className="px-4 md:px-6 py-4 text-xs font-bold text-text-muted uppercase tracking-widest leading-none"></th>
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody className="block md:table-row-group p-4 md:p-0">
                                 {loading ? (
-                                    <tr>
-                                        <td colSpan={6} className="px-6 py-24 text-center">
+                                    <tr className="block md:table-row">
+                                        <td colSpan={6} className="block md:table-cell px-6 py-24 text-center">
                                             <div className="w-8 h-8 border-[3px] border-jaipur-gold/20 border-t-jaipur-gold rounded-full animate-spin mx-auto" />
                                         </td>
                                     </tr>
                                 ) : filteredOrders.length === 0 ? (
-                                    <tr>
-                                        <td colSpan={6} className="px-6 py-24 text-center">
+                                    <tr className="block md:table-row">
+                                        <td colSpan={6} className="block md:table-cell px-6 py-24 text-center">
                                             <div className="w-16 h-16 bg-bg-secondary rounded-full flex items-center justify-center mx-auto mb-4">
                                                 <Package className="w-8 h-8 text-text-muted" />
                                             </div>
@@ -179,32 +179,45 @@ export default function OrdersPage() {
                                     </tr>
                                 ) : (
                                     filteredOrders.map((order) => (
-                                        <tr key={order.id} className="border-b border-border-light hover:bg-bg-secondary/30 transition-colors group cursor-pointer" onClick={() => setSelectedOrder(order)}>
-                                            <td className="px-6 py-5">
-                                                <div className="font-bold text-text-primary group-hover:text-jaipur-burgundy transition-colors">
-                                                    {order.order_number}
-                                                </div>
-                                                <div className="text-[11px] text-text-muted flex items-center gap-1 mt-1 font-medium leading-none">
-                                                    <Calendar className="w-3 h-3" />
-                                                    {new Date(order.created_at).toLocaleDateString()}
+                                        <tr key={order.id} className="block md:table-row border border-border-light md:border-0 md:border-b border-b-border-light hover:bg-bg-secondary/30 transition-colors group cursor-pointer mb-4 md:mb-0 rounded-2xl md:rounded-none overflow-hidden" onClick={() => setSelectedOrder(order)}>
+                                            <td className="block md:table-cell p-4 md:px-6 md:py-5 border-b md:border-none border-border-light/50">
+                                                <div className="flex justify-between items-start md:block">
+                                                    <span className="md:hidden text-[10px] font-bold text-text-muted uppercase tracking-widest">Order Info</span>
+                                                    <div className="text-right md:text-left">
+                                                        <div className="font-bold text-text-primary group-hover:text-jaipur-burgundy transition-colors leading-none">
+                                                            {order.order_number}
+                                                        </div>
+                                                        <div className="text-[11px] text-text-muted flex items-center justify-end md:justify-start gap-1 mt-1.5 font-medium leading-none">
+                                                            <Calendar className="w-3 h-3" />
+                                                            {new Date(order.created_at).toLocaleDateString()}
+                                                        </div>
+                                                    </div>
                                                 </div>
                                             </td>
-                                            <td className="px-6 py-5">
-                                                <div className="font-medium text-text-primary leading-none">{order.customer_name}</div>
-                                                <div className="text-xs text-text-secondary font-light mt-1 leading-none">{order.customer_email}</div>
+                                            <td className="block md:table-cell p-4 md:px-6 md:py-5 border-b md:border-none border-border-light/50 bg-bg-secondary/10 md:bg-transparent">
+                                                <div className="flex justify-between items-start md:block">
+                                                    <span className="md:hidden text-[10px] font-bold text-text-muted uppercase tracking-widest mt-1">Customer</span>
+                                                    <div className="text-right md:text-left">
+                                                        <div className="font-medium text-text-primary leading-none">{order.customer_name}</div>
+                                                        <div className="text-xs text-text-secondary font-light mt-1.5 leading-none">{order.customer_email}</div>
+                                                    </div>
+                                                </div>
                                             </td>
-                                            <td className="px-6 py-5">
+                                            <td className="block md:table-cell p-4 md:px-6 md:py-5 border-b md:border-none border-border-light/50 flex justify-between items-center md:table-cell">
+                                                <span className="md:hidden text-[10px] font-bold text-text-muted uppercase tracking-widest">Status</span>
                                                 <span className={`px-3 py-1 rounded-full text-[10px] font-medium uppercase tracking-wide inline-block leading-none ${getStatusColor(order.status)}`}>
                                                     {order.status.charAt(0).toUpperCase() + order.status.slice(1)}
                                                 </span>
                                             </td>
-                                            <td className="px-6 py-5 text-right font-medium text-text-primary leading-none">
+                                            <td className="block md:table-cell p-4 md:px-6 md:py-5 border-b md:border-none border-border-light/50 flex justify-between items-center md:table-cell text-right font-medium text-text-primary leading-none">
+                                                <span className="md:hidden text-[10px] font-bold text-text-muted uppercase tracking-widest">Amount</span>
                                                 ₹{order.total_amount.toLocaleString()}
                                             </td>
-                                            <td className="px-6 py-5 text-right text-emerald-600 font-bold leading-none">
+                                            <td className="block md:table-cell p-4 md:px-6 md:py-5 flex justify-between items-center md:table-cell text-right text-emerald-600 font-bold leading-none bg-emerald-50/30 md:bg-transparent">
+                                                <span className="md:hidden text-[10px] font-bold text-emerald-600/60 uppercase tracking-widest">Commission</span>
                                                 ₹{order.reseller_commission.toLocaleString()}
                                             </td>
-                                            <td className="px-6 py-5 text-right">
+                                            <td className="hidden md:table-cell px-4 md:px-6 py-4 md:py-5 text-right">
                                                 <button className="p-2 hover:bg-bg-secondary rounded-lg transition-colors text-text-muted hover:text-text-primary">
                                                     <ChevronRight className="w-5 h-5" />
                                                 </button>
@@ -219,119 +232,121 @@ export default function OrdersPage() {
             </div>
 
             {/* Order Details Modal */}
-            {selectedOrder && (
-                <div className="fixed inset-0 z-50 flex items-center justify-end bg-black/40 backdrop-blur-sm p-4 text-neutral-900">
-                    <div className="w-full max-w-xl h-full bg-white rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col animate-in slide-in-from-right duration-300">
-                        <header className="px-8 py-6 border-b border-border-light flex items-center justify-between bg-bg-secondary/30">
-                            <div>
-                                <h2 className="text-xl font-display font-medium text-text-primary tracking-tight">Order Details</h2>
-                                <p className="text-[10px] text-text-muted font-bold uppercase tracking-widest mt-0.5">{selectedOrder.order_number}</p>
-                            </div>
-                            <button
-                                onClick={() => setSelectedOrder(null)}
-                                className="w-10 h-10 rounded-full bg-white border border-border-light flex items-center justify-center hover:bg-bg-secondary transition-colors"
-                            >
-                                <X className="w-5 h-5 text-text-muted" />
-                            </button>
-                        </header>
-
-                        <div className="flex-1 overflow-y-auto p-8 custom-scrollbar">
-                            <div className="grid grid-cols-2 gap-8 mb-10">
-                                <div className="space-y-6">
-                                    <div>
-                                        <p className="text-[10px] text-text-muted font-bold uppercase tracking-widest mb-3">Customer Details</p>
-                                        <div className="space-y-2">
-                                            <div className="flex items-center gap-3 text-sm text-text-primary">
-                                                <User className="w-4 h-4 text-jaipur-gold" />
-                                                {selectedOrder.customer_name}
-                                            </div>
-                                            <div className="flex items-center gap-3 text-sm text-text-secondary">
-                                                <Mail className="w-4 h-4 text-jaipur-gold" />
-                                                {selectedOrder.customer_email}
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div>
-                                        <p className="text-[10px] text-text-muted font-bold uppercase tracking-widest mb-3">Order Status</p>
-                                        <select
-                                            disabled={updatingStatus}
-                                            value={selectedOrder.status}
-                                            onChange={(e) => handleUpdateStatus(selectedOrder.id, e.target.value)}
-                                            className={`w-full px-4 py-3 rounded-xl border border-border-light text-sm font-medium outline-none focus:border-jaipur-gold/30 transition-all ${updatingStatus ? 'opacity-50' : ''}`}
-                                        >
-                                            {statuses.map(s => (
-                                                <option key={s} value={s}>{s.charAt(0).toUpperCase() + s.slice(1)}</option>
-                                            ))}
-                                        </select>
-                                    </div>
+            {
+                selectedOrder && (
+                    <div className="fixed inset-0 z-50 flex flex-col items-center justify-end sm:justify-center bg-black/40 backdrop-blur-sm p-0 sm:p-4 text-neutral-900">
+                        <div className="w-full max-w-xl max-h-[90vh] sm:max-h-[95vh] h-auto bg-white rounded-t-[2.5rem] sm:rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col animate-in slide-in-from-bottom sm:slide-in-from-right duration-300">
+                            <header className="px-6 sm:px-8 py-4 sm:py-6 border-b border-border-light flex items-center justify-between bg-bg-secondary/30">
+                                <div>
+                                    <h2 className="text-xl font-display font-medium text-text-primary tracking-tight">Order Details</h2>
+                                    <p className="text-[10px] text-text-muted font-bold uppercase tracking-widest mt-0.5">{selectedOrder?.order_number}</p>
                                 </div>
+                                <button
+                                    onClick={() => setSelectedOrder(null)}
+                                    className="w-10 h-10 rounded-full bg-white border border-border-light flex items-center justify-center hover:bg-bg-secondary transition-colors"
+                                >
+                                    <X className="w-5 h-5 text-text-muted" />
+                                </button>
+                            </header>
 
-                                <div className="space-y-6">
-                                    <div>
-                                        <p className="text-[10px] text-text-muted font-bold uppercase tracking-widest mb-3">Order Info</p>
-                                        <div className="space-y-2">
-                                            <div className="flex items-center gap-3 text-sm text-text-primary">
-                                                <Calendar className="w-4 h-4 text-jaipur-gold" />
-                                                {new Date(selectedOrder.created_at).toLocaleDateString()}
-                                            </div>
-                                            <div className="flex items-center gap-3 text-sm text-text-secondary">
-                                                <Clock className="w-4 h-4 text-jaipur-gold" />
-                                                {new Date(selectedOrder.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div className={`p-4 rounded-2xl ${getStatusColor(selectedOrder.status)} text-center`}>
-                                        <p className="text-[9px] font-bold uppercase tracking-widest mb-1">Current Status</p>
-                                        <p className="text-xs font-bold uppercase">{selectedOrder.status}</p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div className="space-y-4 mb-10">
-                                <p className="text-[10px] text-text-muted font-bold uppercase tracking-widest">Order Items</p>
-                                <div className="space-y-3">
-                                    {selectedOrder.items.map((item, idx) => (
-                                        <div key={idx} className="flex items-center justify-between p-4 rounded-2xl bg-bg-secondary/50 border border-border-light">
-                                            <div className="flex items-center gap-4">
-                                                <div className="w-10 h-10 rounded-xl bg-white border border-border-light flex items-center justify-center">
-                                                    <Package className="w-5 h-5 text-jaipur-gold" />
+                            <div className="flex-1 overflow-y-auto p-6 sm:p-8 custom-scrollbar">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 mb-8 sm:mb-10">
+                                    <div className="space-y-4 sm:space-y-6">
+                                        <div>
+                                            <p className="text-[10px] text-text-muted font-bold uppercase tracking-widest mb-3">Customer Details</p>
+                                            <div className="space-y-2">
+                                                <div className="flex items-center gap-3 text-sm text-text-primary">
+                                                    <User className="w-4 h-4 text-jaipur-gold" />
+                                                    {selectedOrder?.customer_name}
                                                 </div>
-                                                <div>
-                                                    <p className="text-sm font-medium text-text-primary">{item.product_name}</p>
-                                                    <p className="text-[10px] text-text-muted uppercase font-bold tracking-tighter">Quantity: {item.quantity}</p>
+                                                <div className="flex items-center gap-3 text-sm text-text-secondary">
+                                                    <Mail className="w-4 h-4 text-jaipur-gold" />
+                                                    {selectedOrder?.customer_email}
                                                 </div>
                                             </div>
-                                            <p className="text-sm font-bold text-text-primary">₹{item.subtotal.toLocaleString()}</p>
                                         </div>
-                                    ))}
+
+                                        <div>
+                                            <p className="text-[10px] text-text-muted font-bold uppercase tracking-widest mb-3">Order Status</p>
+                                            <select
+                                                disabled={updatingStatus}
+                                                value={selectedOrder?.status}
+                                                onChange={(e) => selectedOrder && handleUpdateStatus(selectedOrder.id, e.target.value)}
+                                                className={`w-full px-4 py-3 rounded-xl border border-border-light text-sm font-medium outline-none focus:border-jaipur-gold/30 transition-all ${updatingStatus ? 'opacity-50' : ''}`}
+                                            >
+                                                {statuses.map(s => (
+                                                    <option key={s} value={s}>{s.charAt(0).toUpperCase() + s.slice(1)}</option>
+                                                ))}
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div className="space-y-6">
+                                        <div>
+                                            <p className="text-[10px] text-text-muted font-bold uppercase tracking-widest mb-3">Order Info</p>
+                                            <div className="space-y-2">
+                                                <div className="flex items-center gap-3 text-sm text-text-primary">
+                                                    <Calendar className="w-4 h-4 text-jaipur-gold" />
+                                                    {selectedOrder && new Date(selectedOrder.created_at).toLocaleDateString()}
+                                                </div>
+                                                <div className="flex items-center gap-3 text-sm text-text-secondary">
+                                                    <Clock className="w-4 h-4 text-jaipur-gold" />
+                                                    {selectedOrder && new Date(selectedOrder.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div className={`p-4 rounded-2xl ${getStatusColor(selectedOrder?.status || '')} text-center`}>
+                                            <p className="text-[9px] font-bold uppercase tracking-widest mb-1">Current Status</p>
+                                            <p className="text-xs font-bold uppercase">{selectedOrder?.status}</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="space-y-4 mb-10">
+                                    <p className="text-[10px] text-text-muted font-bold uppercase tracking-widest">Order Items</p>
+                                    <div className="space-y-3">
+                                        {selectedOrder?.items.map((item, idx) => (
+                                            <div key={idx} className="flex items-center justify-between p-4 rounded-2xl bg-bg-secondary/50 border border-border-light">
+                                                <div className="flex items-center gap-4">
+                                                    <div className="w-10 h-10 rounded-xl bg-white border border-border-light flex items-center justify-center">
+                                                        <Package className="w-5 h-5 text-jaipur-gold" />
+                                                    </div>
+                                                    <div>
+                                                        <p className="text-sm font-medium text-text-primary">{item.product_name}</p>
+                                                        <p className="text-[10px] text-text-muted uppercase font-bold tracking-tighter">Quantity: {item.quantity}</p>
+                                                    </div>
+                                                </div>
+                                                <p className="text-sm font-bold text-text-primary">₹{item.subtotal.toLocaleString()}</p>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                <div className="p-6 rounded-[2rem] bg-jaipur-burgundy/5 border border-jaipur-burgundy/10 space-y-4">
+                                    <div className="flex justify-between items-center text-sm">
+                                        <span className="text-text-secondary font-light">Subtotal</span>
+                                        <span className="text-text-primary font-medium">₹{selectedOrder?.total_amount.toLocaleString()}</span>
+                                    </div>
+                                    <div className="flex justify-between items-center pt-4 border-t border-jaipur-burgundy/10">
+                                        <span className="text-text-primary font-bold uppercase tracking-widest text-[11px]">Total Earned</span>
+                                        <span className="text-emerald-600 text-xl font-bold tracking-tight">₹{selectedOrder?.reseller_commission.toLocaleString()}</span>
+                                    </div>
                                 </div>
                             </div>
 
-                            <div className="p-6 rounded-[2rem] bg-jaipur-burgundy/5 border border-jaipur-burgundy/10 space-y-4">
-                                <div className="flex justify-between items-center text-sm">
-                                    <span className="text-text-secondary font-light">Subtotal</span>
-                                    <span className="text-text-primary font-medium">₹{selectedOrder.total_amount.toLocaleString()}</span>
-                                </div>
-                                <div className="flex justify-between items-center pt-4 border-t border-jaipur-burgundy/10">
-                                    <span className="text-text-primary font-bold uppercase tracking-widest text-[11px]">Total Earned</span>
-                                    <span className="text-emerald-600 text-xl font-bold tracking-tight">₹{selectedOrder.reseller_commission.toLocaleString()}</span>
-                                </div>
-                            </div>
+                            <footer className="p-6 sm:p-8 border-t border-border-light bg-bg-secondary/30">
+                                <button
+                                    onClick={() => setSelectedOrder(null)}
+                                    className="w-full py-4 rounded-full bg-white border border-border-light text-text-primary text-[11px] font-bold uppercase tracking-widest hover:bg-bg-secondary transition-all"
+                                >
+                                    Close Details
+                                </button>
+                            </footer>
                         </div>
-
-                        <footer className="p-8 border-t border-border-light bg-bg-secondary/30">
-                            <button
-                                onClick={() => setSelectedOrder(null)}
-                                className="w-full py-4 rounded-full bg-white border border-border-light text-text-primary text-[11px] font-bold uppercase tracking-widest hover:bg-bg-secondary transition-all"
-                            >
-                                Close Details
-                            </button>
-                        </footer>
                     </div>
-                </div>
-            )}
-        </DashboardLayout>
+                )
+            }
+        </DashboardLayout >
     );
 }

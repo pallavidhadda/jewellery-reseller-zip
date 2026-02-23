@@ -300,7 +300,7 @@ export default function AddInventoryPage() {
                                     />
                                 </div>
 
-                                <div className="grid grid-cols-2 gap-4">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div>
                                         <label className="block text-xs font-bold text-text-muted uppercase tracking-widest mb-2">Category</label>
                                         <select
@@ -326,7 +326,7 @@ export default function AddInventoryPage() {
                                     </div>
                                 </div>
 
-                                <div className="grid grid-cols-2 gap-4">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div>
                                         <label className="block text-xs font-bold text-text-muted uppercase tracking-widest mb-2">Gemstone</label>
                                         <input
@@ -349,7 +349,7 @@ export default function AddInventoryPage() {
                                     </div>
                                 </div>
 
-                                <div className="border-t border-border-light pt-5 grid grid-cols-2 gap-4">
+                                <div className="border-t border-border-light pt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div>
                                         <label className="block text-xs font-bold text-text-muted uppercase tracking-widest mb-2">Your Selling Price (₹) *</label>
                                         <div className="relative">

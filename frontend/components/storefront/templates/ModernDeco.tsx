@@ -90,6 +90,7 @@ export default function ModernDecoTemplate({
                             storeSlug={store.store.slug}
                             theme="deco"
                             primaryColor={primaryColor}
+                            onAddToCart={onAddToCart}
                         />
                     ))}
                 </div>

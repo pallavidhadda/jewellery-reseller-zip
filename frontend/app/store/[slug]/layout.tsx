@@ -88,7 +88,15 @@ export default function StorefrontLayout({ children }: { children: ReactNode }) 
 
     return (
         <StorefrontProvider value={{ store, primaryColor, accentColor: goldAccent, theme }}>
-            <div className="min-h-screen flex flex-col">
+            <div
+                className="min-h-screen flex flex-col"
+                style={{
+                    '--theme-primary': primaryColor,
+                    '--theme-secondary': goldAccent,
+                    '--theme-accent': goldAccent,
+                    '--theme-text': primaryColor
+                } as React.CSSProperties}
+            >
                 {renderHeader()}
 
                 <main className="flex-grow">

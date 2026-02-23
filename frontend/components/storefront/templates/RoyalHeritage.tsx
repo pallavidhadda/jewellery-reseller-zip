@@ -85,6 +85,7 @@ export default function RoyalHeritageTemplate({
                             storeSlug={store.store.slug}
                             theme="heritage"
                             primaryColor={primaryColor}
+                            onAddToCart={onAddToCart}
                         />
                     ))}
                 </div>

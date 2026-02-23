@@ -78,8 +78,8 @@ export default function PayoutsPage() {
 
     return (
         <DashboardLayout currentPage="payouts">
-            <header className="sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-border-light px-6 lg:px-10 py-5">
-                <div className="flex items-center justify-between">
+            <header className="sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-border-light px-4 sm:px-6 lg:px-10 py-4 sm:py-5">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
                         <h1 className="text-2xl font-display font-medium text-text-primary tracking-tight">Payouts</h1>
                         <p className="text-xs text-text-muted font-light uppercase tracking-widest mt-1">Manage your earnings and withdrawals</p>
@@ -87,7 +87,7 @@ export default function PayoutsPage() {
                 </div>
             </header>
 
-            <div className="p-6 lg:p-10 relative z-10 max-w-7xl mx-auto">
+            <div className="p-4 sm:p-6 lg:p-10 relative z-10 max-w-7xl mx-auto">
                 {message && (
                     <div className={`mb-6 p-4 rounded-xl flex items-center gap-3 ${message.type === 'success' ? 'bg-emerald-500/10 border border-emerald-500/20 text-emerald-600' : 'bg-red-500/10 border border-red-500/20 text-red-600'}`}>
                         {message.type === 'success' ? <Check className="w-5 h-5" /> : <AlertCircle className="w-5 h-5" />}
@@ -104,7 +104,7 @@ export default function PayoutsPage() {
                     </div>
                 ) : (
                     <>
-                        <div className="grid md:grid-cols-3 gap-6 mb-8">
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-6 mb-8">
                             <div className="bg-jaipur-burgundy rounded-[2rem] p-6 text-white relative overflow-hidden group">
                                 <div className="absolute top-0 right-0 w-24 h-24 bg-white/10 rounded-full -mr-12 -mt-12 blur-xl" />
                                 <div className="flex items-center justify-between mb-4">
@@ -150,37 +150,41 @@ export default function PayoutsPage() {
                         <h2 className="text-lg font-display font-medium mb-4 text-text-primary">Payout History</h2>
                         <div className="bg-white rounded-[2rem] border border-border-light overflow-hidden shadow-sm">
                             <div className="overflow-x-auto">
-                                <table className="w-full text-left">
-                                    <thead>
-                                        <tr className="border-b border-border-light bg-bg-secondary/50">
-                                            <th className="px-6 py-4 text-xs font-bold text-text-muted uppercase tracking-widest">Date</th>
-                                            <th className="px-6 py-4 text-xs font-bold text-text-muted uppercase tracking-widest">Method</th>
-                                            <th className="px-6 py-4 text-xs font-bold text-text-muted uppercase tracking-widest">Status</th>
-                                            <th className="px-6 py-4 text-xs font-bold text-text-muted uppercase tracking-widest text-right">Amount</th>
+                                <table className="w-full text-left block md:table">
+                                    <thead className="hidden md:table-header-group">
+                                        <tr className="border-b border-border-light bg-bg-secondary/50 whitespace-nowrap md:table-row">
+                                            <th className="px-4 md:px-6 py-4 text-xs font-bold text-text-muted uppercase tracking-widest">Date</th>
+                                            <th className="px-4 md:px-6 py-4 text-xs font-bold text-text-muted uppercase tracking-widest">Method</th>
+                                            <th className="px-4 md:px-6 py-4 text-xs font-bold text-text-muted uppercase tracking-widest">Status</th>
+                                            <th className="px-4 md:px-6 py-4 text-xs font-bold text-text-muted uppercase tracking-widest text-right">Amount</th>
                                         </tr>
                                     </thead>
-                                    <tbody>
+                                    <tbody className="block md:table-row-group p-4 md:p-0">
                                         {history.length === 0 ? (
-                                            <tr>
-                                                <td colSpan={4} className="px-6 py-12 text-center text-text-muted font-light italic">
+                                            <tr className="block md:table-row">
+                                                <td colSpan={4} className="block md:table-cell px-6 py-12 text-center text-text-muted font-light italic">
                                                     No payout history found
                                                 </td>
                                             </tr>
                                         ) : (
                                             history.map((record) => (
-                                                <tr key={record.id} className="border-b border-border-light hover:bg-bg-secondary/30 transition-colors">
-                                                    <td className="px-6 py-4 text-sm font-medium text-text-primary">
+                                                <tr key={record.id} className="block md:table-row border border-border-light md:border-0 md:border-b hover:bg-bg-secondary/30 transition-colors mb-4 md:mb-0 rounded-2xl md:rounded-none overflow-hidden">
+                                                    <td className="block md:table-cell p-4 md:px-6 md:py-4 flex justify-between items-center md:table-cell border-b border-border-light/50 md:border-none text-sm font-medium text-text-primary">
+                                                        <span className="md:hidden text-[10px] font-bold text-text-muted uppercase tracking-widest">Date</span>
                                                         {record.requested_at ? new Date(record.requested_at).toLocaleDateString() : 'N/A'}
                                                     </td>
-                                                    <td className="px-6 py-4 text-sm capitalize text-text-secondary">
+                                                    <td className="block md:table-cell p-4 md:px-6 md:py-4 flex justify-between items-center md:table-cell border-b border-border-light/50 md:border-none text-sm capitalize text-text-secondary bg-bg-secondary/10 md:bg-transparent">
+                                                        <span className="md:hidden text-[10px] font-bold text-text-muted uppercase tracking-widest">Method</span>
                                                         {record.payment_method?.replace('_', ' ') || 'Manual'}
                                                     </td>
-                                                    <td className="px-6 py-4">
+                                                    <td className="block md:table-cell p-4 md:px-6 md:py-4 flex justify-between items-center md:table-cell border-b border-border-light/50 md:border-none">
+                                                        <span className="md:hidden text-[10px] font-bold text-text-muted uppercase tracking-widest">Status</span>
                                                         <span className={`px-3 py-1 rounded-full text-[10px] font-medium uppercase tracking-wide ${getStatusColor(record.status)}`}>
                                                             {record.status.charAt(0).toUpperCase() + record.status.slice(1)}
                                                         </span>
                                                     </td>
-                                                    <td className="px-6 py-4 text-right font-bold text-text-primary">
+                                                    <td className="block md:table-cell p-4 md:px-6 md:py-4 flex justify-between items-center md:table-cell text-right font-bold text-text-primary bg-bg-secondary/5 md:bg-transparent">
+                                                        <span className="md:hidden text-[10px] font-bold text-text-muted uppercase tracking-widest">Amount</span>
                                                         ₹{record.amount.toLocaleString()}
                                                     </td>
                                                 </tr>

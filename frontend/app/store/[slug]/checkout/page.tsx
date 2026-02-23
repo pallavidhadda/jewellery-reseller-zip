@@ -217,7 +217,7 @@ Please confirm my order and share payment details.`;
                                             style={{ outlineColor: primaryColor }}
                                         />
                                     </div>
-                                    <div className="grid grid-cols-2 gap-5">
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
                                         <div>
                                             <label className="block text-[10px] font-bold uppercase tracking-widest text-neutral-400 mb-2">Email</label>
                                             <input
@@ -275,7 +275,7 @@ Please confirm my order and share payment details.`;
                                             style={{ outlineColor: primaryColor }}
                                         />
                                     </div>
-                                    <div className="grid grid-cols-2 gap-5">
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
                                         <div>
                                             <label className="block text-[10px] font-bold uppercase tracking-widest text-neutral-400 mb-2">City</label>
                                             <input
@@ -301,7 +301,7 @@ Please confirm my order and share payment details.`;
                                             />
                                         </div>
                                     </div>
-                                    <div className="grid grid-cols-2 gap-5">
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
                                         <div>
                                             <label className="block text-[10px] font-bold uppercase tracking-widest text-neutral-400 mb-2">PIN Code</label>
                                             <input

@@ -18,13 +18,13 @@ export const RoyalHeritageAbout = () => {
                                 className="w-full h-full object-cover"
                             />
                         </div>
-                        <div className="absolute -bottom-10 -right-10 w-64 h-64 bg-jaipur-burgundy/5 rounded-3xl -z-0 opacity-50"
+                        <div className="absolute -bottom-10 -right-10 w-64 h-64 bg-[var(--theme-primary)]/5 rounded-3xl -z-0 opacity-50"
                             style={{ backgroundImage: 'url("/lib/patterns/mandala-1.svg")', backgroundSize: '200px' }} />
                     </div>
 
                     <div className="space-y-8">
                         <div>
-                            <span className="text-jaipur-gold font-bold uppercase tracking-[0.3em] text-[10px] mb-4 block">Our Legacy</span>
+                            <span className="text-[var(--theme-accent)] font-bold uppercase tracking-[0.3em] text-[10px] mb-4 block">Our Legacy</span>
                             <h2 className="text-4xl lg:text-5xl font-display font-medium text-neutral-900 leading-[1.1]">The Soul of {store?.store?.business_name}</h2>
                         </div>
 
@@ -34,15 +34,15 @@ export const RoyalHeritageAbout = () => {
 
                         <div className="grid sm:grid-cols-2 gap-8">
                             <div className="space-y-3">
-                                <div className="w-12 h-12 rounded-xl bg-jaipur-burgundy/5 flex items-center justify-center">
-                                    <Award className="text-jaipur-gold" size={24} />
+                                <div className="w-12 h-12 rounded-xl bg-[var(--theme-primary)]/5 flex items-center justify-center">
+                                    <Award className="text-[var(--theme-accent)]" size={24} />
                                 </div>
                                 <h4 className="font-display text-lg font-medium text-neutral-900">Authentic Artistry</h4>
                                 <p className="text-sm text-neutral-500 font-light leading-relaxed">Every piece is verified by master craftsmen to ensure purity and heritage value.</p>
                             </div>
                             <div className="space-y-3">
-                                <div className="w-12 h-12 rounded-xl bg-jaipur-burgundy/5 flex items-center justify-center">
-                                    <Shield className="text-jaipur-gold" size={24} />
+                                <div className="w-12 h-12 rounded-xl bg-[var(--theme-primary)]/5 flex items-center justify-center">
+                                    <Shield className="text-[var(--theme-accent)]" size={24} />
                                 </div>
                                 <h4 className="font-display text-lg font-medium text-neutral-900">Legacy Trusted</h4>
                                 <p className="text-sm text-neutral-500 font-light leading-relaxed">A bond of trust spanning generations of jewelry enthusiasts worldwide.</p>
@@ -53,7 +53,7 @@ export const RoyalHeritageAbout = () => {
 
                 <div className="text-center space-y-4 max-w-2xl mx-auto">
                     <h3 className="text-2xl font-display font-medium text-neutral-900">Our Committment</h3>
-                    <div className="w-20 h-px bg-jaipur-gold mx-auto mb-6" />
+                    <div className="w-20 h-px bg-[var(--theme-accent)] mx-auto mb-6" />
                     <p className="text-neutral-500 font-light leading-relaxed">
                         We don't just sell jewelry; we preserve stories. Each gemstone is handpicked for its fire, and each setting is designed to be an heirloom for your lineage.
                     </p>
@@ -105,16 +105,16 @@ export const ArtisanBloomAbout = () => {
     const { store } = useStorefront();
 
     return (
-        <div className="bg-emerald-50/20 py-24">
+        <div className="bg-[var(--theme-primary)]/5 py-24">
             <div className="max-w-7xl mx-auto px-6">
-                <div className="bg-white rounded-[3rem] p-12 lg:p-24 shadow-sm border border-emerald-100 overflow-hidden relative">
-                    <div className="absolute top-0 right-0 w-96 h-96 bg-rose-50 rounded-full -mr-32 -mt-32 blur-3xl opacity-50" />
+                <div className="bg-white rounded-[3rem] p-12 lg:p-24 shadow-sm border border-[var(--theme-primary)]/20 overflow-hidden relative">
+                    <div className="absolute top-0 right-0 w-96 h-96 bg-[var(--theme-secondary)]/10 rounded-full -mr-32 -mt-32 blur-3xl opacity-50" />
 
                     <div className="relative z-10">
                         <div className="flex flex-col items-center text-center max-w-3xl mx-auto mb-20">
-                            <span className="text-emerald-600 font-bold uppercase tracking-[0.2em] text-[10px] mb-4">Crafted by Hand</span>
-                            <h2 className="text-4xl lg:text-5xl font-display font-medium text-emerald-900 mb-8">Nurturing Art, <br />Celebrating Nature.</h2>
-                            <p className="text-emerald-800/60 font-medium leading-relaxed italic">
+                            <span className="text-[var(--theme-primary)] font-bold uppercase tracking-[0.2em] text-[10px] mb-4">Crafted by Hand</span>
+                            <h2 className="text-4xl lg:text-5xl font-display font-medium text-neutral-900 mb-8">Nurturing Art, <br />Celebrating Nature.</h2>
+                            <p className="text-[var(--theme-primary)]/80 font-medium leading-relaxed italic">
                                 "{store?.store?.description || "Beautiful jewelry inspired by the gardens of India, where every petal and drop is captured in gold."}"
                             </p>
                         </div>
@@ -129,20 +129,20 @@ export const ArtisanBloomAbout = () => {
                                 </div>
                             </div>
                             <div className="space-y-8">
-                                <h3 className="text-2xl font-display font-medium text-emerald-900">Botanical Inspiration</h3>
-                                <p className="text-emerald-800/60 font-light leading-relaxed">
+                                <h3 className="text-2xl font-display font-medium text-[var(--theme-primary)]">Botanical Inspiration</h3>
+                                <p className="text-[var(--theme-primary)]/80 font-light leading-relaxed">
                                     At {store?.store?.business_name}, we find beauty in the imperfect and the organic. Our artisans use traditional techniques to create pieces that feel as if they were plucked from a bloom.
                                 </p>
                                 <div className="flex gap-4">
-                                    <div className="w-1 h-20 bg-emerald-600/10 rounded-full" />
+                                    <div className="w-1 h-20 bg-[var(--theme-primary)]/20 rounded-full" />
                                     <div className="space-y-4">
                                         <div className="flex items-center gap-3">
-                                            <div className="w-2 h-2 rounded-full bg-rose-300" />
-                                            <span className="text-xs font-bold uppercase tracking-widest text-emerald-900">Organic Materials</span>
+                                            <div className="w-2 h-2 rounded-full bg-[var(--theme-secondary)]" />
+                                            <span className="text-xs font-bold uppercase tracking-widest text-[var(--theme-primary)]">Organic Materials</span>
                                         </div>
                                         <div className="flex items-center gap-3">
-                                            <div className="w-2 h-2 rounded-full bg-emerald-300" />
-                                            <span className="text-xs font-bold uppercase tracking-widest text-emerald-900">Hand-set Gemstones</span>
+                                            <div className="w-2 h-2 rounded-full bg-[var(--theme-primary)]" />
+                                            <span className="text-xs font-bold uppercase tracking-widest text-[var(--theme-primary)]">Hand-set Gemstones</span>
                                         </div>
                                     </div>
                                 </div>
@@ -163,7 +163,7 @@ export const ModernDecoAbout = () => {
             <div className="max-w-7xl mx-auto px-6">
                 <div className="grid lg:grid-cols-12 gap-12 mb-32 items-end">
                     <div className="lg:col-span-8">
-                        <span className="text-[#D4AF37] font-bold uppercase tracking-[0.5em] text-[10px] mb-6 block">The New Era</span>
+                        <span className="text-[var(--theme-accent)] font-bold uppercase tracking-[0.5em] text-[10px] mb-6 block">The New Era</span>
                         <h2 className="text-5xl lg:text-7xl font-display font-medium leading-[0.9] text-white">
                             Geometric Precision. <br />
                             Eternal Glamour.
@@ -189,11 +189,11 @@ export const ModernDecoAbout = () => {
                         </div>
                         <div className="grid grid-cols-2 gap-8">
                             <div>
-                                <p className="text-2xl font-display text-[#D4AF37] mb-2">01</p>
+                                <p className="text-2xl font-display text-[var(--theme-accent)] mb-2">01</p>
                                 <p className="text-[10px] font-bold uppercase tracking-widest text-white/40">Symmetry</p>
                             </div>
                             <div>
-                                <p className="text-2xl font-display text-[#D4AF37] mb-2">02</p>
+                                <p className="text-2xl font-display text-[var(--theme-accent)] mb-2">02</p>
                                 <p className="text-[10px] font-bold uppercase tracking-widest text-white/40">Radiance</p>
                             </div>
                         </div>

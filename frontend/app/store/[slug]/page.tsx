@@ -20,6 +20,7 @@ export default function StorefrontPage() {
     const [selectedCategory, setSelectedCategory] = useState<string>('');
     const [searchQuery, setSearchQuery] = useState('');
     const [cartOpen, setCartOpen] = useState(false);
+    const [toastMessage, setToastMessage] = useState<string | null>(null);
 
     useEffect(() => {
         if (store?.store?.slug) {
@@ -63,6 +64,8 @@ export default function StorefrontPage() {
             image: product.primary_image
         });
         setCartOpen(true);
+        setToastMessage(`${product.name} added to cart`);
+        setTimeout(() => setToastMessage(null), 3000);
     };
 
     const renderTemplate = () => {
@@ -100,6 +103,14 @@ export default function StorefrontPage() {
     return (
         <>
             {renderTemplate()}
+
+            {/* Added to Cart Toast */}
+            <div className={`fixed bottom-4 left-1/2 -translate-x-1/2 z-[150] transition-all duration-300 ${toastMessage ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0 pointer-events-none'}`}>
+                <div className="bg-neutral-900 text-white px-6 py-3 rounded-full shadow-2xl flex items-center gap-3 text-sm font-medium tracking-wide">
+                    <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse" />
+                    {toastMessage}
+                </div>
+            </div>
         </>
     );
 }
