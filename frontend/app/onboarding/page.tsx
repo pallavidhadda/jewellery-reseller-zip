@@ -138,11 +138,9 @@ export default function OnboardingPage() {
             <div className="max-w-4xl mx-auto relative z-10">
                 {/* Header */}
                 <div className="text-center mb-12">
-                    <div className="flex items-center justify-center gap-2 mb-6">
-                        <div className="w-12 h-12 rounded-full bg-jaipur-gold/10 flex items-center justify-center border border-jaipur-gold/20">
-                            <Gem className="w-6 h-6 text-jaipur-gold" />
-                        </div>
-                        <span className="font-display text-3xl font-semibold tracking-tight">JewelryHub</span>
+                    <div className="flex flex-col items-center justify-center mb-6">
+                        <img src="/images/logo.png" alt="JewelHaat Logo" className="h-20 w-auto object-contain mb-2" />
+                        <span className="font-display text-3xl font-semibold tracking-tight text-jaipur-burgundy">JewelHaat</span>
                     </div>
                     <h1 className="text-3xl md:text-4xl font-display font-medium mb-3">Welcome to the inner circle</h1>
                     <p className="text-text-secondary font-light max-w-md mx-auto">Set up your luxury boutique in a few simple steps</p>

@@ -79,6 +79,7 @@ class Reseller(Base):
     
     # Status
     is_onboarded = Column(Boolean, default=False)
+    is_approved = Column(Boolean, default=False)
     is_published = Column(Boolean, default=False)
     
     created_at = Column(DateTime(timezone=True), server_default=func.now())
@@ -90,6 +91,7 @@ class Reseller(Base):
     orders = relationship("Order", back_populates="reseller")
     payouts = relationship("Payout", back_populates="reseller")
     storefront_config = relationship("StorefrontConfig", back_populates="reseller", uselist=False)
+    own_products = relationship("Product", back_populates="reseller")
 
 class Manufacturer(Base):
     __tablename__ = "manufacturers"
@@ -161,6 +163,13 @@ class Product(Base):
     # Metadata
     tags = Column(JSON, default=list)
     specifications = Column(JSON, default=dict)
+
+    # Admin & AI Fields
+    source = Column(String(50), default="manufacturer")  # manufacturer, reseller_upload
+    reseller_id = Column(Integer, ForeignKey("resellers.id"), nullable=True)
+    approval_status = Column(String(50), default="approved")  # pending, approved, rejected
+    show_in_marketplace = Column(Boolean, default=True)
+    ai_metadata = Column(JSON, default=dict)
     
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
@@ -168,6 +177,7 @@ class Product(Base):
     # Relationships
     manufacturer = relationship("Manufacturer", back_populates="products")
     reseller_products = relationship("ResellerProduct", back_populates="product")
+    reseller = relationship("Reseller", back_populates="own_products")
 
 class ResellerProduct(Base):
     __tablename__ = "reseller_products"
@@ -378,6 +388,23 @@ class SupportTicket(Base):
     
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    
+    # Relationships
+    user = relationship("User")
+
+# ============== AI USAGE LOG ==============
+
+class AIUsageLog(Base):
+    __tablename__ = "ai_usage_logs"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), index=True)
+    
+    action = Column(String(50), nullable=False)  # e.g., 'image_analysis'
+    tokens_used = Column(Integer, default=0)
+    model_name = Column(String(50), nullable=True)
+    
+    timestamp = Column(DateTime(timezone=True), server_default=func.now())
     
     # Relationships
     user = relationship("User")

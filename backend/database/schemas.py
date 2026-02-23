@@ -170,12 +170,13 @@ class ProductUpdate(BaseModel):
     stock_quantity: Optional[int] = Field(None, ge=0)
     is_active: Optional[bool] = None
     is_featured: Optional[bool] = None
+    show_in_marketplace: Optional[bool] = None
     tags: Optional[List[str]] = None
     specifications: Optional[Dict[str, Any]] = None
 
 class ProductResponse(BaseModel):
     id: int
-    manufacturer_id: int
+    manufacturer_id: Optional[int] = None
     name: str
     slug: str
     description: Optional[str]
@@ -193,8 +194,12 @@ class ProductResponse(BaseModel):
     stock_quantity: int
     is_active: bool
     is_featured: bool
+    show_in_marketplace: bool = True
     tags: List[str]
     specifications: Dict[str, Any]
+    source: str = "manufacturer"
+    reseller_id: Optional[int] = None
+    approval_status: str = "approved"
     created_at: datetime
     
     class Config:

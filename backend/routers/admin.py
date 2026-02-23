@@ -1,15 +1,17 @@
 from fastapi import APIRouter, Depends, HTTPException, status, Query
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 from sqlalchemy import func
 from typing import Optional, List
 from datetime import datetime, timedelta
 
 from database.database import get_db
 from database.models import (
-    User, Reseller, Manufacturer, Product, Order, Payout, SupportTicket
+    User, Reseller, Manufacturer, Product, Order, Payout, SupportTicket, ResellerProduct
 )
 from database.schemas import SupportTicketCreate, SupportTicketResponse
 from routers.auth import get_current_active_user, require_admin
+from services.media import save_base64_image
+import re
 
 router = APIRouter(prefix="/admin", tags=["Admin"])
 
@@ -151,6 +153,71 @@ async def get_reseller(
         }
     }
 
+@router.get("/manufacturers")
+async def get_all_manufacturers(
+    search: Optional[str] = None,
+    page: int = Query(1, ge=1),
+    per_page: int = Query(20, ge=1, le=100),
+    current_user: User = Depends(require_admin),
+    db: Session = Depends(get_db)
+):
+    """Get all manufacturers"""
+    query = db.query(Manufacturer)
+    
+    if search:
+        query = query.filter(
+            or_(
+                Manufacturer.company_name.ilike(f"%{search}%"),
+                Manufacturer.contact_email.ilike(f"%{search}%")
+            )
+        )
+    
+    total = query.count()
+    offset = (page - 1) * per_page
+    manufacturers = query.order_by(Manufacturer.created_at.desc()).offset(offset).limit(per_page).all()
+    
+    return {
+        "items": manufacturers,
+        "total": total,
+        "page": page,
+        "pages": (total + per_page - 1) // per_page
+    }
+
+@router.post("/manufacturers")
+async def create_manufacturer(
+    manufacturer_data: dict,
+    current_user: User = Depends(require_admin),
+    db: Session = Depends(get_db)
+):
+    """Create a new manufacturer"""
+    name = manufacturer_data.get("company_name")
+    if not name:
+        raise HTTPException(status_code=400, detail="Company name is required")
+        
+    import re
+    base_slug = name.lower().replace(" ", "-")
+    base_slug = re.sub(r'[^a-z0-9-]', '', base_slug)
+    slug = base_slug
+    counter = 1
+    while db.query(Manufacturer).filter(Manufacturer.slug == slug).first():
+        slug = f"{base_slug}-{counter}"
+        counter += 1
+        
+    manufacturer = Manufacturer(
+        company_name=name,
+        slug=slug,
+        description=manufacturer_data.get("description"),
+        contact_email=manufacturer_data.get("contact_email"),
+        contact_phone=manufacturer_data.get("contact_phone"),
+        address=manufacturer_data.get("address"),
+        minimum_markup_percent=float(manufacturer_data.get("minimum_markup_percent", 20.0)),
+        is_active=True
+    )
+    db.add(manufacturer)
+    db.commit()
+    db.refresh(manufacturer)
+    return manufacturer
+
 @router.patch("/resellers/{reseller_id}/status")
 async def update_reseller_status(
     reseller_id: int,
@@ -166,6 +233,8 @@ async def update_reseller_status(
     user = db.query(User).filter(User.id == reseller.user_id).first()
     if user:
         user.is_active = is_active
+    
+    reseller.is_approved = is_active
     
     if not is_active:
         reseller.is_published = False
@@ -328,6 +397,217 @@ async def respond_to_ticket(
     
     return {"message": "Response sent"}
 
+# ============== GLOBAL PRODUCT MANAGEMENT ==============
+
+@router.post("/products", status_code=status.HTTP_201_CREATED)
+async def create_global_product(
+    product_data: dict,
+    current_user: User = Depends(require_admin),
+    db: Session = Depends(get_db)
+):
+    """Create a new product in the global catalog (Admin Only)"""
+    # Handle image upload if it's base64
+    primary_image = product_data.get("primary_image")
+    if primary_image and primary_image.startswith("data:image"):
+        primary_image = save_base64_image(primary_image)
+    
+    # Generate unique slug from name if not provided
+    name = product_data.get("name")
+    slug = product_data.get("slug")
+    if not slug and name:
+        base_slug = name.lower().replace(" ", "-")
+        base_slug = re.sub(r'[^a-z0-9-]', '', base_slug)
+        slug = base_slug
+        counter = 1
+        while db.query(Product).filter(Product.slug == slug).first():
+            slug = f"{base_slug}-{counter}"
+            counter += 1
+    
+    # Check if SKU exists
+    sku = product_data.get("sku")
+    if not sku:
+        sku = f"GP-{int(datetime.now().timestamp())}"
+        
+    new_product = Product(
+        name=name,
+        slug=slug,
+        manufacturer_id=int(product_data.get("manufacturer_id")) if product_data.get("manufacturer_id") else None,
+        description=product_data.get("description"),
+        base_price=float(product_data.get("base_price") or 0),
+        msrp=float(product_data.get("retail_price") or product_data.get("msrp") or 0),
+        sku=sku,
+        category=product_data.get("category"),
+        material=product_data.get("material"),
+        primary_image=primary_image,
+        source="manufacturer",
+        approval_status="approved",
+        is_active=product_data.get("is_active", True),
+        show_in_marketplace=True,  # Global products always show in marketplace
+        stock_quantity=int(product_data.get("stock_quantity", 0))
+    )
+    db.add(new_product)
+    try:
+        db.commit()
+        db.refresh(new_product)
+        print(f"[OK] Global product created: {new_product.id} - {new_product.name}")
+        return new_product
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e))
+
+@router.put("/products/{product_id}")
+async def update_global_product(
+    product_id: int,
+    product_data: dict,
+    current_user: User = Depends(require_admin),
+    db: Session = Depends(get_db)
+):
+    """Update a global product"""
+    product = db.query(Product).filter(Product.id == product_id).first()
+    if not product:
+        raise HTTPException(status_code=404, detail="Product not found")
+    
+    # Handle image upload if it's base64
+    primary_image = product_data.get("primary_image")
+    if primary_image and primary_image.startswith("data:image"):
+        saved_path = save_base64_image(primary_image)
+        if saved_path:
+            product.primary_image = saved_path
+        # Remove from product_data to avoid setting it again in the loop
+        if "primary_image" in product_data:
+            del product_data["primary_image"]
+
+    if "manufacturer_id" in product_data:
+        try:
+            product.manufacturer_id = int(product_data["manufacturer_id"]) if product_data["manufacturer_id"] else None
+            del product_data["manufacturer_id"]
+        except: pass
+
+    # Handle type casting for numeric fields if they are strings
+    if "base_price" in product_data:
+        try:
+            product.base_price = float(product_data["base_price"])
+            del product_data["base_price"]
+        except: pass
+        
+    if "stock_quantity" in product_data:
+        try:
+            product.stock_quantity = int(product_data["stock_quantity"])
+            del product_data["stock_quantity"]
+        except: pass
+
+    if "is_active" in product_data:
+        product.is_active = bool(product_data["is_active"])
+        del product_data["is_active"]
+        
+    for key, value in product_data.items():
+        if hasattr(product, key):
+            setattr(product, key, value)
+            
+    db.commit()
+    db.refresh(product)
+    return product
+
+@router.delete("/products/{product_id}")
+async def delete_global_product(
+    product_id: int,
+    current_user: User = Depends(require_admin),
+    db: Session = Depends(get_db)
+):
+    """Delete a global product"""
+    product = db.query(Product).filter(Product.id == product_id).first()
+    if not product:
+        raise HTTPException(status_code=404, detail="Product not found")
+        
+    db.delete(product)
+    db.commit()
+    return {"message": "Product deleted successfully"}
+
+# ============== PRODUCT APPROVALS ==============
+
+@router.get("/products/pending")
+async def get_pending_products(
+    page: int = Query(1, ge=1),
+    per_page: int = Query(20, ge=1, le=100),
+    current_user: User = Depends(require_admin),
+    db: Session = Depends(get_db)
+):
+    """Get products pending approval"""
+    query = db.query(Product).options(
+        joinedload(Product.reseller)
+    ).filter(
+        Product.approval_status == "pending",
+        Product.source == "reseller_upload"
+    )
+    
+    total = query.count()
+    offset = (page - 1) * per_page
+    products = query.order_by(Product.created_at.desc()).offset(offset).limit(per_page).all()
+    
+    return {
+        "items": products,
+        "total": total,
+        "page": page,
+        "pages": (total + per_page - 1) // per_page
+    }
+
+@router.post("/products/{product_id}/approve")
+async def approve_product(
+    product_id: int,
+    current_user: User = Depends(require_admin),
+    db: Session = Depends(get_db)
+):
+    """Approve a reseller's product"""
+    product = db.query(Product).filter(Product.id == product_id).first()
+    if not product:
+        raise HTTPException(status_code=404, detail="Product not found")
+        
+    product.approval_status = "approved"
+    product.is_active = True
+    
+    # If it's a reseller upload, create ResellerProduct entry for that reseller
+    if product.source == "reseller_upload" and product.reseller_id:
+        existing_rp = db.query(ResellerProduct).filter(
+            ResellerProduct.reseller_id == product.reseller_id,
+            ResellerProduct.product_id == product.id
+        ).first()
+        
+        if not existing_rp:
+            # Use msrp as the default retail price for their own product
+            new_rp = ResellerProduct(
+                reseller_id=product.reseller_id,
+                product_id=product.id,
+                retail_price=product.msrp or product.base_price * 1.25,
+                is_active=True
+            )
+            db.add(new_rp)
+            
+    db.commit()
+    
+    return {"message": "Product approved successfully"}
+
+@router.post("/products/{product_id}/reject")
+async def reject_product(
+    product_id: int,
+    reason: str = Query(..., description="Reason for rejection"),
+    current_user: User = Depends(require_admin),
+    db: Session = Depends(get_db)
+):
+    """Reject a reseller's product"""
+    product = db.query(Product).filter(Product.id == product_id).first()
+    if not product:
+        raise HTTPException(status_code=404, detail="Product not found")
+        
+    product.approval_status = "rejected"
+    product.is_active = False
+    meta = product.ai_metadata or {}
+    meta["rejection_reason"] = reason
+    meta["rejected_by"] = current_user.id
+    product.ai_metadata = meta
+    db.commit()
+    
+    return {"message": f"Product rejected. Reason: {reason}"}
+
 # ============== USER SUPPORT TICKET CREATION ==============
 
 @router.post("/tickets", response_model=SupportTicketResponse)
@@ -360,3 +640,35 @@ async def get_my_tickets(
     ).order_by(SupportTicket.created_at.desc()).all()
     
     return tickets
+
+
+# ============== ADMIN ALL PRODUCTS LIST ==============
+
+@router.get("/products")
+async def get_all_products(
+    page: int = Query(1, ge=1),
+    per_page: int = Query(50, ge=1, le=100),
+    search: str = Query("", description="Search by name or category"),
+    current_user: User = Depends(require_admin),
+    db: Session = Depends(get_db)
+):
+    """Get all products in the catalog (admin view)"""
+    query = db.query(Product)
+    
+    if search:
+        query = query.filter(
+            (Product.name.ilike(f"%{search}%")) |
+            (Product.category.ilike(f"%{search}%")) |
+            (Product.material.ilike(f"%{search}%"))
+        )
+    
+    total = query.count()
+    offset = (page - 1) * per_page
+    products = query.order_by(Product.created_at.desc()).offset(offset).limit(per_page).all()
+    
+    return {
+        "items": products,
+        "total": total,
+        "page": page,
+        "pages": (total + per_page - 1) // per_page
+    }

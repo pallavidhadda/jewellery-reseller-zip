@@ -16,6 +16,21 @@ module.exports = {
                     gold: '#C0A062', // Luxury gold
                     burgundy: '#6B2D38', // Deep regal red
                 },
+                // Semantic Tokens
+                bg: {
+                    primary: '#FFFFFF',
+                    secondary: '#FAFAF9',
+                    accent: '#FDFBF7',
+                },
+                text: {
+                    primary: '#242424',
+                    secondary: '#6E6E73',
+                    muted: '#86868B',
+                },
+                border: {
+                    light: '#F2EBE5',
+                    medium: '#E6DCD5',
+                },
                 // Warm Neutral palette
                 neutral: {
                     50: '#FAFAF9',

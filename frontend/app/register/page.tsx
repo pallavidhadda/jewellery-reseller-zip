@@ -70,10 +70,8 @@ export default function RegisterPage() {
 
             <div className="w-full max-w-[440px] relative z-10 animate-fade-in">
                 {/* Logo */}
-                <Link href="/" className="flex items-center justify-center gap-2 mb-10 group">
-                    <div className="w-14 h-14 rounded-2xl bg-white flex items-center justify-center border border-border-light group-hover:border-jaipur-gold transition-all duration-500 shadow-sm">
-                        <Gem className="w-7 h-7 text-jaipur-burgundy" />
-                    </div>
+                <Link href="/" className="flex items-center justify-center mb-10 group">
+                    <img src="/images/logo.png" alt="JewelHaat Logo" className="h-16 w-auto object-contain transition-transform group-hover:scale-105" />
                 </Link>
 
                 <div className="bg-white/90 backdrop-blur-2xl rounded-[2.5rem] p-10 shadow-xl border border-white/40 relative overflow-hidden">
